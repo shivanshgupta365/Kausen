@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kausen:evidence:event:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "event_id", "producer", "kind", "workspace_id", "repo_id", "repo_snapshot_sha", "occurred_at", "status", "evidence_refs", "source_policy"],
+  "properties": {
+    "schema": {"const": "kausen.evidence.event.v1"},
+    "event_id": {"type": "string", "minLength": 1},
+    "producer": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["source_observation", "static_diagnostic", "inferred_hypothesis", "sandbox_proof", "human_disposition", "runtime_observation", "reference_document"]},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "repo_id": {"type": "string", "minLength": 1},
+    "repo_snapshot_sha": {"type": "string", "minLength": 1},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["succeeded", "partial", "needs_approval", "needs_validation", "inconclusive", "failed", "cancelled", "stale_snapshot"]},
+    "description": {"type": "string"},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "source_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reference_allowed", "training_allowed"],
+      "properties": {
+        "reference_allowed": {"type": "boolean"},
+        "training_allowed": {"type": "boolean"},
+        "source_permission_id": {"type": ["string", "null"]}
+      }
+    },
+    "metadata": {"type": "object"}
+  }
+}

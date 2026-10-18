@@ -1,0 +1,23 @@
+{
+  "schema": "kausen.workspace.config.v1",
+  "workspace": "local-mac",
+  "repositories": [],
+  "privacy": {
+    "provider_mode": "local_only",
+    "collect_external_sources": false,
+    "training_data_opt_in": false,
+    "telemetry_opt_in": false,
+    "allow_remote_code_upload": false
+  },
+  "execution": {
+    "default_mode": "plan_only",
+    "enable_repository_commands": false,
+    "require_scoped_approval": true,
+    "network_access": "deny",
+    "max_parallel_jobs": 1
+  },
+  "storage": {
+    "engine": "sqlite",
+    "data_directory": "REPLACE_WITH_USER_CHOSEN_LOCAL_DIRECTORY"
+  }
+}

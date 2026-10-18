@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.kausen/
+.kausen-local/
+__pycache__/
+*.pyc

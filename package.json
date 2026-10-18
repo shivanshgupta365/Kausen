@@ -1,0 +1,22 @@
+{
+  "name": "kausen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "kausen": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "kausen": "node dist/src/cli.js",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "5.9.3"
+  }
+}

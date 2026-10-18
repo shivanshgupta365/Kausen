@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kausen-feed"
+version = "0.4.0"
+description = "Local-first engineering evidence collector, receiver, and curated export"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[project.scripts]
+kausen-feed = "kausen_feed.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["kausen_feed*"]

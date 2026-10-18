@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Label</key><string>com.kausen.feed.collect</string>
+<key>ProgramArguments</key><array>
+<string>/ABSOLUTE/PATH/TO/python3</string>
+<string>-m</string><string>kausen_feed</string>
+<string>collect</string><string>--config</string><string>/ABSOLUTE/PATH/TO/kausen_feed_v03/config.local.json</string>
+</array>
+<key>WorkingDirectory</key><string>/ABSOLUTE/PATH/TO/kausen_feed_v03</string>
+<key>StartInterval</key><integer>21600</integer>
+<key>RunAtLoad</key><false/>
+<key>StandardOutPath</key><string>/ABSOLUTE/PATH/TO/kausen_feed_v03/.kausen-feed/launchd.out.log</string>
+<key>StandardErrorPath</key><string>/ABSOLUTE/PATH/TO/kausen_feed_v03/.kausen-feed/launchd.err.log</string>
+</dict></plist>

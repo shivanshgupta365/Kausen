@@ -1,0 +1,13 @@
+{
+  "schema": "kausen.navigator.plan.v1",
+  "plan_id": "example-plan-001",
+  "repo_snapshot_sha": "REPLACE_AT_RUNTIME",
+  "approval_state": "unapproved",
+  "limits": {"max_tasks": 4, "max_retries_per_task": 1, "max_wall_seconds": 300},
+  "tasks": [
+    {"id": "T1", "member": "atlas", "action": "impact_plan", "depends_on": [], "side_effects": "read_only", "acceptance": "observed edges link to evidence"},
+    {"id": "T2", "member": "verdict", "action": "review_diff", "depends_on": ["T1"], "side_effects": "read_only", "acceptance": "findings have precise source spans"},
+    {"id": "T3", "member": "forge", "action": "prepare_proof", "depends_on": ["T2"], "side_effects": "read_only", "acceptance": "hash-bound approval plan emitted"},
+    {"id": "T4", "member": "patch", "action": "propose_patch", "depends_on": ["T3"], "side_effects": "scratch_only", "acceptance": "no user worktree modification"}
+  ]
+}

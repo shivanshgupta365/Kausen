@@ -1,0 +1,43 @@
+{
+  "description": "Refresh filtered local context, analyze eligible committed changes, and trigger opted-in local learning.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/capture_local_context.py\"",
+            "timeout": 120,
+            "statusMessage": "Refreshing Kausen local context"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/capture_local_context.py\"",
+            "async": true,
+            "timeout": 30,
+            "statusMessage": "Updating Kausen local activity trace"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/capture_local_context.py\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}

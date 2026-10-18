@@ -1,0 +1,22 @@
+{
+  "schema": "kausen.evidence.event.v1",
+  "event_id": "example-001",
+  "producer": "verdict",
+  "kind": "inferred_hypothesis",
+  "workspace_id": "local",
+  "repo_id": "synthetic-fixture",
+  "repo_snapshot_sha": "REPLACE_AT_RUNTIME",
+  "occurred_at": "2026-10-18T00:00:00Z",
+  "status": "needs_validation",
+  "description": "Synthetic example: suspected retry behavior problem",
+  "evidence_refs": [],
+  "source_policy": {
+    "reference_allowed": true,
+    "training_allowed": false,
+    "source_permission_id": null
+  },
+  "metadata": {
+    "verified": false,
+    "example_only": true
+  }
+}

@@ -1,0 +1,9 @@
+.kausen-feed/
+__pycache__/
+*.py[cod]
+.venv/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+approved_data/

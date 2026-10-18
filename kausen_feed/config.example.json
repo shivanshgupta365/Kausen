@@ -1,0 +1,30 @@
+{
+  "receiver_url": "http://127.0.0.1:8765/v1/ingest/events",
+  "storage_dir": ".kausen-feed",
+  "sources": {
+    "local_git": [
+      {
+        "path": "../AgentCode",
+        "label": "Kausen Verdict",
+        "rights": "metadata_only",
+        "license": "unknown",
+        "include_patches": false,
+        "training_opt_in": false,
+        "since_days": 14,
+        "max_commits": 25
+      },
+      {
+        "path": "../AgentArch",
+        "label": "Kausen Atlas",
+        "rights": "metadata_only",
+        "license": "unknown",
+        "include_patches": false,
+        "training_opt_in": false,
+        "since_days": 14,
+        "max_commits": 25
+      }
+    ],
+    "github": [],
+    "rss": []
+  }
+}

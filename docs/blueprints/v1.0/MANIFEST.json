@@ -1,0 +1,362 @@
+{
+  "version": "1.0",
+  "generated_on": "2026-10-18",
+  "file_count_excluding_manifests": 71,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 3968,
+      "sha256": "2e85b44b37fef0ecb94e84009019080d80e8293adfb81b92971c67996c397a04"
+    },
+    {
+      "path": "CODEX_MASTER_PROMPT.md",
+      "bytes": 5104,
+      "sha256": "47d4395dcc8cfe1eb27c70684b6a14ffb90396261cbd70d4311791a4d58dada2"
+    },
+    {
+      "path": "CODEX_NEXT_PHASE_PROMPTS.md",
+      "bytes": 2928,
+      "sha256": "68289df9ae5b9bbb2ee6d710ef15684e8593d0f467c72bfafb626f7b2bb1c615"
+    },
+    {
+      "path": "CREW_ALL_MEMBERS_INDEX.md",
+      "bytes": 1242,
+      "sha256": "8d448bc5faf5ff64fb2debdac6201ecf47b3e0431a6113ae15ad59e54cd2e77d"
+    },
+    {
+      "path": "KAUSEN_MASTER_PLAN_ALL_CREW_v1.0.md",
+      "bytes": 167939,
+      "sha256": "51ea4e8ece2f33824fd2d28ffff1867f6a0b8c593e43f9f1019c726e24c3f0d7"
+    },
+    {
+      "path": "README_START_HERE.md",
+      "bytes": 4273,
+      "sha256": "5bda5b5fb05b7c6540c1aaefc6feb420850e7f2e11233b198e44fd2f0735ccbc"
+    },
+    {
+      "path": "crew/01_VERDICT.md",
+      "bytes": 8843,
+      "sha256": "693c43903946e42b2bd952a863a9609710fdc1a516127cad96fe8da4fd896f0b"
+    },
+    {
+      "path": "crew/02_ATLAS.md",
+      "bytes": 8655,
+      "sha256": "559ffffb4de0cb1a2c046231417524c24c773d8ffd7869d8cadadc8a17b670ef"
+    },
+    {
+      "path": "crew/03_FORGE.md",
+      "bytes": 8373,
+      "sha256": "01a5ba36538e100c94a7f7d328ad2b7be2dcbb221746e74e545fa55d8e5ebb6e"
+    },
+    {
+      "path": "crew/04_NAVIGATOR.md",
+      "bytes": 8224,
+      "sha256": "d8c53d4565ee88cb8d628009676dbec0f237b6d683079b45cf0a2b1e5fb2b6b1"
+    },
+    {
+      "path": "crew/05_PATCH.md",
+      "bytes": 8029,
+      "sha256": "46d2482d84a9df44dcb7c245bde5b5dfb4fd3787f3f6751642c3878d9902ee15"
+    },
+    {
+      "path": "crew/06_SENTINEL.md",
+      "bytes": 8400,
+      "sha256": "7e879a3be5c1ec2764c0652c6101b8b3ab8cf1ff03f0315059268a0f76ca6205"
+    },
+    {
+      "path": "crew/07_TRACE.md",
+      "bytes": 8287,
+      "sha256": "e2620c96f49bd36be3b8eb12bc9ba5946f2e239987c48f966009cc89ad262d18"
+    },
+    {
+      "path": "crew/08_CURATOR.md",
+      "bytes": 8845,
+      "sha256": "dbed3bc114996b3f1af97f1aebc78a0a08799a8bde2909740225b3d8b54a6233"
+    },
+    {
+      "path": "docs/00_NORTH_STAR_AND_SCOPE.md",
+      "bytes": 4287,
+      "sha256": "1cbe4d19b8db0811256ae0fdb913eb32b7536f1371fa758114e5500683d55e5c"
+    },
+    {
+      "path": "docs/01_ARCHITECTURE_AND_BOUNDARIES.md",
+      "bytes": 5718,
+      "sha256": "828f6f3c2e614a556e7a52f80d930e6930584ca9335b29523f1cb437fb7e1b74"
+    },
+    {
+      "path": "docs/02_PROTOCOLS_AND_STATE_MACHINES.md",
+      "bytes": 5450,
+      "sha256": "66754b7cd5d83a6f08ae778680f6b8493c48eb68fa0a422eb0f6ed90dc062053"
+    },
+    {
+      "path": "docs/03_ZERO_TO_END_BUILD_PLAN.md",
+      "bytes": 7966,
+      "sha256": "16969e613ecd727926429092911a41c627c5357ada5f668f1b75d11f91581300"
+    },
+    {
+      "path": "docs/04_SECURITY_AND_DATA_GOVERNANCE.md",
+      "bytes": 4298,
+      "sha256": "715c5f18b89ce1502b061f75d8cefcad572b20f2717f662c3c87aec09bea33e4"
+    },
+    {
+      "path": "docs/05_FEED_SCRAPER_AND_LEARNING_PIPELINE.md",
+      "bytes": 4723,
+      "sha256": "81782cd4c2041c449109b07f5bfeea7e1e15a0186ce1b3304441b43810f664a4"
+    },
+    {
+      "path": "docs/06_TESTING_EVALS_AND_QUALITY_GATES.md",
+      "bytes": 5056,
+      "sha256": "0c04ee72319ecfe6d665105de703f764878af185cd4d0b88dfa4593098117edb"
+    },
+    {
+      "path": "docs/07_KAUSEN_MIND_SLM_ROADMAP.md",
+      "bytes": 7816,
+      "sha256": "4f034bb8277017ff301b2b45c5b9f281fadf97dd6a9d6a7ad6846b079f68d325"
+    },
+    {
+      "path": "docs/08_CREW_ORCHESTRATION_AND_EXAMPLES.md",
+      "bytes": 4835,
+      "sha256": "8b3f6d2b0a59115707d0c8666a257bb811f06e3d75358d35b33acf14e878a498"
+    },
+    {
+      "path": "docs/09_LOCAL_MAC_IMPLEMENTATION.md",
+      "bytes": 3555,
+      "sha256": "c71cf5982f0def94fd1a23160fe483e6896f07d6a008c668b0e3eef0c0be6f0c"
+    },
+    {
+      "path": "docs/10_DATA_MODEL_AND_APIS.md",
+      "bytes": 3346,
+      "sha256": "4229189a88635e91555c61b5b3bbab078cb1ebcceac35fabc3b6266ebe39e1ac"
+    },
+    {
+      "path": "docs/11_FIRST_30_ENGINEERING_ISSUES.md",
+      "bytes": 3919,
+      "sha256": "0d22d1b80ec3122c5a230f86ab4bead598576aca6199c7465595c713519e7c56"
+    },
+    {
+      "path": "docs/12_FUTURE_FEATURE_EXPANSION.md",
+      "bytes": 3326,
+      "sha256": "fc92fc464e1a332a5dee6a39db835e71e32c99f71eac1255ab7f1eff485e5df6"
+    },
+    {
+      "path": "docs/13_USER_STORIES_AND_RELEASE_ACCEPTANCE.md",
+      "bytes": 3899,
+      "sha256": "1dc2c5aa309a0e129a36f88fc4679043f7711eaafcd8547087c791b91e89e2c1"
+    },
+    {
+      "path": "docs/14_INTEGRATION_WITH_EXISTING_REPOS.md",
+      "bytes": 2611,
+      "sha256": "b10dcc12ac80f0f6fa0f080b43ce9297621cc0423f201b593c28350c7356f353"
+    },
+    {
+      "path": "docs/15_DECISIONS_AND_TRADEOFFS.md",
+      "bytes": 2494,
+      "sha256": "8d217a14908b91ebf3d1f756e6e94e29a0377ff0ea19012d04bdfac2f1a4c921"
+    },
+    {
+      "path": "docs/16_IMPLEMENTATION_PROGRESS_TEMPLATE.md",
+      "bytes": 1771,
+      "sha256": "81822ac53555fc661d3aa16c837d03671b592e884de7fa59c16ede9feb4b9f83"
+    },
+    {
+      "path": "docs/17_REFERENCE_WORKED_EXAMPLES.md",
+      "bytes": 2629,
+      "sha256": "c1a5e1cdf927408d0151733436ab9704e46093fe8a4f7d71eb7ebbd53a508905"
+    },
+    {
+      "path": "docs/18_RELEASE_AND_TROUBLESHOOTING.md",
+      "bytes": 1852,
+      "sha256": "ec538a262642885c262b5758cce579d9187cdd2210f89c6c93994c2ce7b44c8c"
+    },
+    {
+      "path": "docs/19_LEARNING_IMPROVEMENT_LOOP.md",
+      "bytes": 2040,
+      "sha256": "40daa4b564faa8884bc0ec409edcb6b5544f0a443ba1d4f99320111a6c205e3b"
+    },
+    {
+      "path": "docs/20_DEFINITION_OF_MATURE_END_STATE.md",
+      "bytes": 1827,
+      "sha256": "50182648587de9764f64454b77e67325096db2a69ebe828ec13d41a1228632d1"
+    },
+    {
+      "path": "kausen_feed/.gitignore",
+      "bytes": 99,
+      "sha256": "8e227c13b6bd41cb33cdc174329c2b3ee911d91cf0000a023c040bec2483e067"
+    },
+    {
+      "path": "kausen_feed/CODEX_PROMPT.md",
+      "bytes": 3705,
+      "sha256": "a708b7469311095fb65e56a3391c7ba3cd6052dee9c9faf6182145c0a3ccec17"
+    },
+    {
+      "path": "kausen_feed/README.md",
+      "bytes": 12443,
+      "sha256": "23086ac10e5a55b69ef35f6fef5eb10f253b5dc1ec018a18c0e596b52d2987b6"
+    },
+    {
+      "path": "kausen_feed/config.example.json",
+      "bytes": 709,
+      "sha256": "120aa1ea85477232437686abea332a28dd4ce0bb212135df273c4cd972ed7f4c"
+    },
+    {
+      "path": "kausen_feed/config.public-references.example.json",
+      "bytes": 396,
+      "sha256": "5671556ecfcfb6e79c8a8d28ff4fc5e41034ab22b4bdf37fa7f9327c40b7b73c"
+    },
+    {
+      "path": "kausen_feed/docs/CODEX_IMPLEMENTATION_PROMPT.md",
+      "bytes": 2821,
+      "sha256": "0ccef8ed4d988da157cc8aca244f7bbe6ed8a156cf0ae4a1f21163fc9b4400d7"
+    },
+    {
+      "path": "kausen_feed/docs/DATA_POLICY.md",
+      "bytes": 2509,
+      "sha256": "d85b9fac199f26849a883d6b6b2b5c1ad65dec845bcfad7c7def8bada7eb027a"
+    },
+    {
+      "path": "kausen_feed/docs/KAUSEN_CORE_ADAPTER.md",
+      "bytes": 3363,
+      "sha256": "4a96bde8d1e53981d2e77b44e52b8d2419527252fef006df7e43ecf187e7bf56"
+    },
+    {
+      "path": "kausen_feed/docs/KAUSEN_FEED_CODEX_HANDOFF.md",
+      "bytes": 6648,
+      "sha256": "1ff92d5f71f9e3f5ffb4bd0f92088974424f17a1e18c2e90969f74382643a337"
+    },
+    {
+      "path": "kausen_feed/docs/SOURCES.md",
+      "bytes": 1027,
+      "sha256": "b4a8bab621f3494382fbc30c0b74a6e083ff2cbc5503a2a722d56d221d208959"
+    },
+    {
+      "path": "kausen_feed/docs/launchd-example.plist",
+      "bytes": 866,
+      "sha256": "8a234fe9a7a3aaf03ffae041bc3715766e5f44543cd26eb1f56285f108848f3a"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/__init__.py",
+      "bytes": 22,
+      "sha256": "d9e896408e797ddfaba03764b781ef97d5b3ad3278c50a37dd5cc5b9de83d375"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/__main__.py",
+      "bytes": 11610,
+      "sha256": "78c939e50ba6c312261dccebb351aa81f77208f9df2689b1e44843e65b780719"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/collectors.py",
+      "bytes": 8249,
+      "sha256": "0d4723f9adcdf09b5e46de763928e4ee00f1e7e6ee508b052188ad2a3dc10307"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/events.py",
+      "bytes": 2395,
+      "sha256": "653a460dee2e4966f375c90191a49f449a1b4500c7c8da0b64c276c7006bacec"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/receiver.py",
+      "bytes": 3886,
+      "sha256": "7a5b0a4d9000f91189496d375ecd13eb93651b911e2605fc64e4ded9afe006be"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/routing.py",
+      "bytes": 1710,
+      "sha256": "fd6156b08b52cd344f3e31c671ed71bc919107f367d2cf4c0217cac06c1a885c"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/safety.py",
+      "bytes": 2375,
+      "sha256": "321e471b7bc68c9f36e8718507bd85badab7dd38254f0191c501f0c6d5f92d1c"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/storage.py",
+      "bytes": 7552,
+      "sha256": "978ca9b57a2173143fe0c952df969bfa498c8fa0bbf9a5766c81a000a39bbf06"
+    },
+    {
+      "path": "kausen_feed/kausen_feed/transport.py",
+      "bytes": 1762,
+      "sha256": "aad655d22a94296a5f8489625cf58549d267c7b18ac00c5198e8606cbea28abc"
+    },
+    {
+      "path": "kausen_feed/pyproject.toml",
+      "bytes": 397,
+      "sha256": "28cf408aa4a78362c41cb6b6c69b02256abd9b5fad6d72461494fda2e6277118"
+    },
+    {
+      "path": "kausen_feed/tests/test_kausen_feed.py",
+      "bytes": 10405,
+      "sha256": "36fbcd379e8c4956c342ca1af51c3c9e31461a03f545589eaeb3a178b7c18af2"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_CODEX_LOCAL_MAC_BUNDLE.zip",
+      "bytes": 23552,
+      "sha256": "422a28815544c8c4458629224022ac3b0f596c25606344b596842c120924ba34"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_CODEX_LOCAL_MAC_BUNDLE_v0.2.zip",
+      "bytes": 30567,
+      "sha256": "05c2e02f585a4111270d912ff7dbc0933973a8f0baaa8c3c35495be161065ea2"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_CODEX_WITH_FEED_v0.4.zip",
+      "bytes": 71437,
+      "sha256": "8b0898c61d170b8def52b66efa39f4ab0cc96161f782d4cc0a7bf23911f99a82"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_CODEX_WITH_FORGE_v0.5.zip",
+      "bytes": 90548,
+      "sha256": "7baf3f976f22b8fe73ca40cc68de2e6c897f6cf84e6f8c335ae117a47f068d90"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_FEED_v0.4.zip",
+      "bytes": 36855,
+      "sha256": "040a7824aa039f67866432327f40ab9211ef0921fa7ff6c2365b0be531a04807"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_FORGE_DETAILED_SPEC_v0.5.md",
+      "bytes": 43250,
+      "sha256": "b53e6a34efd6d3a6fddb7356c6f96d43c688ff36c6c98a67642796da467d6200"
+    },
+    {
+      "path": "legacy_reference/KAUSEN_MASTER_SPEC_v0.2.md",
+      "bytes": 66530,
+      "sha256": "1ad3617d06b176bfc28804f8707982c6c0db93aa6e31ad422a52aa32166646bb"
+    },
+    {
+      "path": "legacy_reference/README.md",
+      "bytes": 881,
+      "sha256": "e88732face4ab76d5099d49b4c2f0bd9a229fb66bd19a2693c5ef50718b9b443"
+    },
+    {
+      "path": "templates/README.md",
+      "bytes": 374,
+      "sha256": "0b8464fc6c981eda1a7e554d5a08fcd3217b3d5c0bb65c50dcbd2e3757385e93"
+    },
+    {
+      "path": "templates/benchmark_report.example.json",
+      "bytes": 394,
+      "sha256": "a7d36659986242dadf8fe85c0007991e161605aac9e1b3d2bb90983701e900e7"
+    },
+    {
+      "path": "templates/crew_task_plan.example.json",
+      "bytes": 909,
+      "sha256": "051ed7a9c91871d602b6c009d95bccc38d10c0d745bd820a9048091f0749892d"
+    },
+    {
+      "path": "templates/evidence_event_v1.schema.json",
+      "bytes": 1530,
+      "sha256": "e957d7d5d7123c03cc55ac8acd188fb5d78f144e83d8b9ddf204573dbe1b5d81"
+    },
+    {
+      "path": "templates/sample_event.json",
+      "bytes": 594,
+      "sha256": "8a49ea36a0c83b21397fd13e4ea3555b8d01d45e676ba20afb39d1569ed4c441"
+    },
+    {
+      "path": "templates/workspace.example.json",
+      "bytes": 592,
+      "sha256": "854bd5be1391aaae61996648b44784739287be30d566c2d4bb08d6ae3e56c1f5"
+    }
+  ]
+}

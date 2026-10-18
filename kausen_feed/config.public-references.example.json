@@ -1,0 +1,18 @@
+{
+  "receiver_url": "http://127.0.0.1:8765/v1/ingest/events",
+  "storage_dir": ".kausen-feed",
+  "sources": {
+    "local_git": [],
+    "github": [],
+    "rss": [
+      {
+        "url": "https://github.blog/engineering/feed/",
+        "max_items": 15
+      },
+      {
+        "url": "https://googleprojectzero.blogspot.com/feeds/posts/default?alt=rss",
+        "max_items": 15
+      }
+    ]
+  }
+}
