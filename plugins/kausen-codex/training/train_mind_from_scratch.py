@@ -162,14 +162,16 @@ class Block(nn.Module):
 
 class KausenMindScratch(nn.Module):
     def __init__(self, width: int = 384, layers: int = 6, heads: int = 6,
-                 expansion: int = 1536, max_sequence: int = 256):
+                 expansion: int = 1536, max_sequence: int = 256,
+                 vocab_size: int = VOCAB_SIZE):
         super().__init__()
         self.max_sequence = max_sequence
-        self.token_embedding = nn.Embedding(VOCAB_SIZE, width)
+        self.vocab_size = vocab_size
+        self.token_embedding = nn.Embedding(vocab_size, width)
         self.position_embedding = nn.Embedding(max_sequence, width)
         self.layers = [Block(width, heads, expansion) for _ in range(layers)]
         self.final_norm = nn.LayerNorm(width)
-        self.lm_head = nn.Linear(width, VOCAB_SIZE)
+        self.lm_head = nn.Linear(width, vocab_size)
 
     def __call__(self, tokens):
         positions = mx.arange(tokens.shape[1])
@@ -185,7 +187,8 @@ def parameter_count(model: nn.Module) -> int:
 
 def loss_fn(model: nn.Module, x, y):
     logits = model(x)
-    return mx.mean(nn.losses.cross_entropy(logits.reshape(-1, VOCAB_SIZE), y.reshape(-1)))
+    vocab_size = getattr(model, "vocab_size", VOCAB_SIZE)
+    return mx.mean(nn.losses.cross_entropy(logits.reshape(-1, vocab_size), y.reshape(-1)))
 
 
 def evaluate(model: nn.Module, xs: np.ndarray, ys: np.ndarray, max_batches: int | None = None,
@@ -253,7 +256,7 @@ def main() -> int:
     mx.set_memory_limit(2 * 1024**3)
     mx.set_cache_limit(512 * 1024**2)
     width, layers, heads, expansion = 384, 6, 6, 1536
-    model = KausenMindScratch(width, layers, heads, expansion, args.sequence_length)
+    model = KausenMindScratch(width, layers, heads, expansion, args.sequence_length, VOCAB_SIZE)
     parent_report = None
     if args.resume_run_id:
         parent_dir = (RUNS_ROOT / args.resume_run_id).resolve()
@@ -297,7 +300,7 @@ def main() -> int:
                            if parent_report else "random weights; no pretrained model or tokenizer"),
         "model": {"architecture": "decoder-only causal Transformer", "parameterCount": params,
                   "width": width, "layers": layers, "heads": heads, "mlpWidth": expansion,
-                  "vocabulary": "UTF-8 byte IDs plus BOS/EOS", "vocabularySize": VOCAB_SIZE,
+                  "vocabulary": "UTF-8 byte IDs plus BOS/EOS", "vocabularySize": model.vocab_size,
                   "maxSequenceLength": args.sequence_length, "seed": args.seed},
         "objective": "next-byte prediction on sanitized repository text",
         "datasetId": args.dataset_id,

@@ -9,8 +9,8 @@ Source blueprint: `KAUSEN_COMPLETE_FROM_ZERO_TO_END_ALL_CREW_v1.0.zip` (SHA-256 
 - Local Git branch `main`, HEAD `fd2237177ef626aa793bf8cb856aaf38ae066734`. The product source and documentation are uncommitted; no reset or remote operation was performed.
 - Apple M2, arm64, 8 GiB RAM; Node 22.23.1, Python 3.11.9. Colima is installed but stopped. No approved isolated Forge runner is configured.
 - Separate AgentCode/AgentArch directories were not found in the searched project locations. The actual baseline is this Kausen checkout: `src/verdict`, `src/atlas`, `src/core`, and the personal plugin. The ZIP Feed is now imported under `kausen_feed/`.
-- At the owner's request, `kausen-local-learning` is active again. `.kausen-local/learning/automation.json` has `enabled=true` and `trainAutomatically=true`; Mac Git-root discovery, filtered source capture, and owner-attested training consent are enabled. The original 36-hour deadlines, exclusions and claims were preserved. The installed plugin hooks are enabled. The macOS LaunchAgent remains unloaded because macOS denied Desktop access.
-- The first resumed cycle reported 60 waiting quarantine entries, zero eligible dataset examples, zero model jobs and zero errors. No deadline was shortened. No target-repository code execution, remote push, deployment or external model call was used for the role slice.
+- Current saved `.kausen-local/learning/automation.json` has `enabled=true`, `destination=local-only`, `trainAutomatically=false`, `scratchTrainingEnabled=true`, `trainingMode=from-scratch-only`, and `automaticPromotion=false`. The older Qwen worker is disabled; scratch training is explicitly invoked and remains a research candidate. Holds, exclusions and claims are checked by the trainer.
+- Historical resumed intake counts and training status below are snapshots from earlier stages; they are not current policy. The current filtered dataset and scratch-run measurements are recorded in `MIND_SCRATCH_TRAINING.md`.
 
 ## Capability status
 
@@ -27,7 +27,7 @@ Source blueprint: `KAUSEN_COMPLETE_FROM_ZERO_TO_END_ALL_CREW_v1.0.zip` (SHA-256 
 | Trace | Partial | `src/trace/analyze.ts`: explicit bounded four-field JSONL release/error correlation | opted-in adapters and incident evaluation |
 | Curator | Partial | `src/curator/audit.ts`: Feed count/reason audit and pure eligibility gate; Feed curation/receipts remain default denied | verified human labels, lineage, revocation/export policy |
 | Crew | Partial | `src/crew/run.ts`: eight-role report, automatic Forge proof only under a scope-matched saved approval, Feed receipts and per-role learning event IDs; plugin gates cautious advisory calibration on held-out labels | verified proof-to-label handoff, engineering-quality evaluation, durable orchestration and proof/apply handoff |
-| Mind | Experimental, active worker waiting | saved local MLX candidate pipeline is enabled, but no eligible data/job yet | rights-reviewed outcomes, frozen engineering benchmarks |
+| Mind | Experimental research candidate | local random-init byte model plus BPE code-completion run; 11.53M parameters, 1,000 steps, repository-held-out continuation metrics; no promotion | executable coding tasks, broader frozen evaluations, quality and safety gates |
 
 ## Owned Crew evaluation — 19 October 2026
 
@@ -79,3 +79,9 @@ Verdict supports a narrow TS/JS direct-import case; aliases, re-export chains, n
 Added a separate local MLX path in `plugins/kausen-codex/training/` that initializes every model weight randomly and uses a reversible UTF-8 byte vocabulary. It imports no pretrained model or tokenizer and performs no network requests. The current saved policy disables the older automatic Qwen QLoRA trainer while leaving bounded local collection enabled.
 
 The completed research checkpoint has 10,944,258 parameters (6 decoder blocks, width 384, six attention heads, MLP width 1,536), 6,200 cumulative steps, batch size 2 and 256-byte context. It uses the current sanitized repository-disjoint dataset (2,081 train, 209 validation and 683 test records; 12,748 train windows). Full-split initial/final validation loss was 5.779/2.529; full test loss was 2.750 over 4,373 windows. These byte-level losses are not a coding benchmark. A local generation smoke showed repetitive output, so the checkpoint remains `research-only` and is not promoted or deployed. The 43.8 MB safetensors file and run logs stay under ignored `.kausen-local/learning/scratch-runs/`.
+
+## Kausen Mind code-completion improvement loop — 19 October 2026
+
+`plugins/kausen-codex/training/train_mind_completion_loop.py` adds a bounded local loop: it learns byte-level BPE from code files in the training repositories only, trains masked suffix completion from random weights, selects checkpoints using validation, and stops after a non-improving round. The run used 1,528 training, 172 validation and 390 repository-held-out test code records, a 1,024-token vocabulary, 11,533,312 parameters and 1,000 steps. Validation NLL improved from 3.194 to 2.223 nats per target byte; held-out continuation NLL was 2.305 and top-1 accuracy 9.69%. It exactly generated 0/16 sampled 24-token continuations, so coding quality is still poor and unverified.
+
+The local overlap diagnostic found zero exact train/test records, 1.15% sampled held-out target 32-byte windows matching training text, and zero sampled generated 32-byte windows matching training text across 16 generations. This limited heuristic does not prove absence of memorization. The 46.1 MB best checkpoint and learned tokenizer remain under ignored `.kausen-local/learning/scratch-runs/`; training data and weights were not uploaded. No adapter or model was promoted.

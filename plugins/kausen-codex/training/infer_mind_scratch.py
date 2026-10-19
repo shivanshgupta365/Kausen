@@ -30,7 +30,8 @@ def main() -> int:
         raise SystemExit("run is incomplete or is not a from-scratch Kausen model")
     cfg = report["model"]
     model = KausenMindScratch(cfg["width"], cfg["layers"], cfg["heads"],
-                              cfg["mlpWidth"], cfg["maxSequenceLength"])
+                              cfg["mlpWidth"], cfg["maxSequenceLength"],
+                              cfg.get("vocabularySize", 258))
     weights = mx.load(str(run_dir / "model.safetensors"))
     model.load_weights(list(weights.items()))
     mx.eval(model.parameters())

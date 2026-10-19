@@ -1,6 +1,39 @@
 # Kausen Mind scratch training
 
-## Current result
+## Latest bounded improvement cycle
+
+The newest experiment adds code-only filtering, a byte-level BPE tokenizer learned from the training repositories, and an explicit code-completion format. The model was initialized from random weights. Tokenizer fitting and model training used only the training split; validation selected checkpoints and the repository-held-out test split was evaluated at the end.
+
+| Measure | Result |
+|---|---:|
+| Parameters | 11,533,312 |
+| BPE vocabulary | 1,024 (learned locally from train split) |
+| Code records | 1,528 train / 172 validation / 390 test |
+| Training | 1,000 steps in two bounded rounds; AdamW restarted between rounds |
+| Initial code-completion validation NLL | 3.194 nats per target byte |
+| Best validation NLL | 2.223 nats per target byte; top-1 token accuracy 10.48% |
+| Held-out code-completion test NLL | 2.305 nats per target byte; top-1 token accuracy 9.69% |
+| Sampled exact 24-token generated continuations | 0 / 16 |
+| Exact train/test record overlap | 0 |
+| Sampled generated 32-byte windows matching train | 0% |
+
+This is a repository-held-out **code continuation** benchmark, not executable coding-task accuracy. The 0/16 exact generations show that this model still does not reliably complete code. The 32-byte overlap scan is a small heuristic sample, not a formal privacy or memorization guarantee. Its 1,024-token vocabulary and task format were chosen as a first research configuration, not proven optimal. This result is not directly comparable to the earlier byte-model loss because that run used all text records and a different objective. The local checkpoint run ID is `mind-bpe-code-completion-4f3ae70c4adb-s42-1792389388`; its weights and tokenizer remain excluded from Git.
+
+Run the bounded improvement cycle locally against the current curated dataset:
+
+```bash
+./.kausen-local/runtime/venv/bin/python plugins/kausen-codex/training/train_mind_completion_loop.py --dataset-id DATASET_SHA256 --rounds 2 --steps-per-round 500 --vocab-size 1024 --batch-size 2 --seed 42
+```
+
+The loop allows at most three rounds, selects checkpoints on validation NLL, and stops if a round fails to improve by 0.002 nats per byte. Current local policy keeps automatic training and promotion off; this command is explicitly invoked. The tokenizer, run report, and weights are saved under the ignored local `.kausen-local/learning/scratch-runs/` directory.
+
+Generate from this BPE candidate locally (the generated text may be poor):
+
+```bash
+./.kausen-local/runtime/venv/bin/python plugins/kausen-codex/training/infer_mind_completion.py --run-id RUN_ID --prefix 'def add(a, b):' --max-new-tokens 64
+```
+
+## Historical initial byte-level prototype
 
 Kausen trained a randomly initialized decoder-only Transformer locally with MLX. This run used no Qwen weights, pretrained checkpoint, pretrained tokenizer, hosted model, or network access. Its tokenizer is a direct UTF-8 byte mapping (256 byte values plus BOS and EOS).
 
