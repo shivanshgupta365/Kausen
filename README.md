@@ -5,6 +5,18 @@
 
 Kausen builds local-first engineering intelligence. Kausen Crew is its optional coordinated workflow; Verdict and Atlas remain independently usable products.
 
+## Kausen Mind: a model built from scratch
+
+**Kausen Mind** is the name of Kausen's planned family of specialist models. This repository documents and implements its first small, local research experiment: a **10.94-million-parameter decoder-only Transformer initialized from random weights** and trained on this Mac with Apple's MLX framework. It uses a byte-level tokenizer implemented for this model. The run used no Qwen or other pretrained weights, no downloaded model, no pretrained tokenizer, and no hosted inference or training service.
+
+The goal is to learn how to build and evaluate a narrowly scoped Kausen model with transparent data lineage, local control, and measurable gates. A small model is useful as a systems and data-pipeline experiment: it lets Kausen test random initialization, tokenization, training, checkpointing, and held-out evaluation on available Mac hardware before considering larger research budgets. It is **not** evidence that a small model can match established coding assistants.
+
+The current run completed **6,200 cumulative optimizer steps** on a curated local dataset (2,081 training, 209 validation, and 683 test records). Validation next-byte loss decreased from 5.779 to 2.529; test loss was 2.750. These are language-modeling measurements, not coding-accuracy scores. Generated code was repetitive, so this checkpoint is an experimental candidate and is not suitable for release or production use.
+
+The intended eventual use is a locally evaluated specialist assistant for bounded engineering tasks, alongside Kausen's deterministic tools and source-backed evidence. Kausen Mind should not replace Verdict or Atlas, make authorization decisions, or be treated as reliable based on training loss alone. Before any release, it needs better task formatting and tokenization, more complete training, repository-separated coding benchmarks, comparisons with deterministic baselines, and memorization and safety checks.
+
+Training code and the reproducible run summary are versioned here. The source corpus, lineage records, logs, and model checkpoints remain in the local-only `.kausen-local/` directory and are excluded from Git; this repository does not contain or upload those private artifacts. Training is explicitly invoked and is not automatically started by collection. See [Kausen Mind scratch training](docs/kausen/MIND_SCRATCH_TRAINING.md) for commands, measurements, data controls, and quality gates.
+
 ## Executable products
 
 This repository now includes the first local product slice for **Kausen Verdict** and **Kausen Atlas**. The older role briefs below remain guidance documents; they are not themselves the product implementations.
@@ -48,7 +60,7 @@ The installed Kausen Crew plugin now routes eight local product roles. Run `npm 
 
 Run the local Crew contract scorecard with `npm run kausen -- eval crew --format text`. It generates an owned temporary Git fixture and checks all eight members plus Crew coordination. The plugin reruns it once when the compiled Kausen binary changes and warns if a check fails. Passing fixture checks do not establish accuracy on real projects or create training rewards. See [Crew evaluation](docs/kausen/CREW_EVALUATION.md).
 
-The local collection path is **capture → 36-hour hold → current consent and claim checks → privacy scan → deduplicated dataset**. The previous Qwen QLoRA run is retained as historical evidence, but automatic adapter training is now disabled under the user's scratch-only instruction. A separate MLX trainer initializes a 10M-parameter byte-level model from random weights and saves it locally as a research candidate. See [Kausen Mind scratch training](docs/kausen/MIND_SCRATCH_TRAINING.md).
+The local collection path is **capture → 36-hour hold → current consent and claim checks → privacy scan → deduplicated dataset**. The earlier Qwen QLoRA result is historical and is not Kausen Mind; automatic adapter training is disabled. The separate MLX trainer initializes Kausen Mind from random weights and saves it locally as a research candidate. See [Kausen Mind scratch training](docs/kausen/MIND_SCRATCH_TRAINING.md).
 
 All implementation is under `plugins/kausen-codex/`; private runtime, model, data, logs and weights are under `.kausen-local/`, excluded from Git. `~/.kausen` points there for compatibility. The scratch checkpoint has no base model or external tokenizer. Its byte-level loss is a language-modeling metric and does not establish coding ability; the first generation sample remains repetitive and unsuitable for release.
 
@@ -121,4 +133,4 @@ The included CuraFamily reports identify the inspected snapshot as `CuraFamily-H
 
 ## GitHub repository description
 
-Suggested short description: **Private home for Kausen Crew review agents, architecture briefs, code review guidance, and audit reports.**
+Suggested short description: **Local-first engineering intelligence and Kausen Mind, a from-scratch model research project.**
