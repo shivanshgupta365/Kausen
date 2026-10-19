@@ -72,4 +72,10 @@ The owned temporary Git fixture removes `legacy` from `src/lib.ts` while `src/ma
 
 ## Limits
 
-Verdict supports a narrow TS/JS direct-import case; aliases, re-export chains, non-JS languages and runtime behavior remain unknown. Atlas relationships are parser observations. Forge test discovery uses committed TS/JS test paths and does not validate scripts or run them. Feed's filters are best effort, and its imported collectors are a local development bridge. The new Core evidence contract stores metadata and source references, not raw source content. No trainable dataset or production proof was produced by this slice.
+Verdict supports a narrow TS/JS direct-import case; aliases, re-export chains, non-JS languages and runtime behavior remain unknown. Atlas relationships are parser observations. Forge test discovery uses committed TS/JS test paths and does not validate scripts or run them. Feed's filters are best effort, and its imported collectors are a local development bridge. The new Core evidence contract stores metadata and source references, not raw source content. A later Kausen Mind scratch research run and its limitations are recorded in [MIND_SCRATCH_TRAINING.md](MIND_SCRATCH_TRAINING.md).
+
+## Kausen Mind random-init training — 19 October 2026
+
+Added a separate local MLX path in `plugins/kausen-codex/training/` that initializes every model weight randomly and uses a reversible UTF-8 byte vocabulary. It imports no pretrained model or tokenizer and performs no network requests. The current saved policy disables the older automatic Qwen QLoRA trainer while leaving bounded local collection enabled.
+
+The completed research checkpoint has 10,944,258 parameters (6 decoder blocks, width 384, six attention heads, MLP width 1,536), 6,200 cumulative steps, batch size 2 and 256-byte context. It uses the current sanitized repository-disjoint dataset (2,081 train, 209 validation and 683 test records; 12,748 train windows). Full-split initial/final validation loss was 5.779/2.529; full test loss was 2.750 over 4,373 windows. These byte-level losses are not a coding benchmark. A local generation smoke showed repetitive output, so the checkpoint remains `research-only` and is not promoted or deployed. The 43.8 MB safetensors file and run logs stay under ignored `.kausen-local/learning/scratch-runs/`.

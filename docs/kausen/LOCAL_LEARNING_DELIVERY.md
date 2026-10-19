@@ -77,3 +77,7 @@ Verification for plugin `0.3.4+codex.20261018feedback`: `python3 -m unittest dis
 ## Forge proof and training-label correction — 18 October 2026
 
 The new bounded Forge runner and its synthetic-only verification are described in [FORGE_APPROVAL_RUNNER.md](FORGE_APPROVAL_RUNNER.md). A scope-matched, saved, one-use approval can trigger a local isolated base/head JavaScript test comparison from Crew. The proof is stored privately and ingested into Feed with training denied. The local learning ledger now keeps even human-adjudicated events quarantined for model training: an evidence reference is an assertion until Kausen validates a proof-to-label link. Existing human feedback may still update advisory calibration after consent and hold checks, but it cannot make a model-training item eligible by itself. The actual Mac Docker daemon was unavailable because Colima was stopped, so only the owned synthetic orchestration fixture ran.
+
+## Random-init Kausen Mind prototype — 19 October 2026
+
+The subsequent from-scratch run is documented in [MIND_SCRATCH_TRAINING.md](MIND_SCRATCH_TRAINING.md). This updates the earlier delivery's then-current statement that no source corpus had trained: one Qwen QLoRA candidate was recorded, then a separate 10.94M-parameter random-init byte-level model was trained locally. The saved policy now disables further automatic Qwen adapter training and enables the dedicated scratch path. The scratch model is research-only; its generated code remains repetitive and no engineering-quality gain has been measured.
