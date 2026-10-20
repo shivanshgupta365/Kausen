@@ -12,6 +12,7 @@ export interface Snapshot {
   repoId: string;
   commitSha: string;
   files: Map<string, string>;
+  configFiles?: Map<string, string>;
 }
 
 const MAX_SOURCE_BYTES = 64 * 1024 * 1024;
@@ -19,6 +20,7 @@ const MAX_SOURCE_FILES = 5_000;
 const SOURCE_EXTENSION = /\.(?:[cm]?[jt]s|[jt]sx)$/i;
 const EXCLUDED_DIRECTORY = /^(?:node_modules|dist|build|coverage|vendor)$/;
 const SENSITIVE_PATH = /(?:^|\/)(?:\.env(?:\..*)?|id_(?:rsa|ed25519)|credentials(?:\.json)?|secrets?\.(?:json|ya?ml)|[^/]+\.(?:pem|key|p12|pfx))$/i;
+const PROJECT_CONFIG = /(?:^|\/)(?:tsconfig|jsconfig)\.json$/i;
 
 function git(cwd: string, args: string[], maxBuffer = 32 * 1024 * 1024): string {
   try {
@@ -65,9 +67,8 @@ function supportedSource(path: string): boolean {
 }
 
 export function readSnapshot(repo: Repository, commitSha: string): Snapshot {
-  const paths = git(repo.root, ["ls-tree", "-r", "-z", "--name-only", commitSha])
-    .split("\0")
-    .filter(supportedSource);
+  const treePaths = git(repo.root, ["ls-tree", "-r", "-z", "--name-only", commitSha]).split("\0");
+  const paths = treePaths.filter(supportedSource);
   if (paths.length > MAX_SOURCE_FILES) {
     throw new Error("Snapshot exceeds the first-slice limit of 5,000 source files");
   }
@@ -81,7 +82,14 @@ export function readSnapshot(repo: Repository, commitSha: string): Snapshot {
     }
     files.set(path, content);
   }
-  return { repoId: repo.id, commitSha, files };
+  const configFiles = new Map<string, string>();
+  for (const configPath of treePaths.filter((item) => PROJECT_CONFIG.test(item) && !item.split("/").some((part) => EXCLUDED_DIRECTORY.test(part))).slice(0, 100)) {
+    try {
+      const content = git(repo.root, ["show", `${commitSha}:${configPath}`], 256 * 1024);
+      if (Buffer.byteLength(content) <= 128 * 1024) configFiles.set(configPath, content);
+    } catch { /* Oversized or unreadable optional config leaves aliases unresolved. */ }
+  }
+  return { repoId: repo.id, commitSha, files, configFiles };
 }
 
 export function readWorkingTreeSnapshot(repo: Repository): Snapshot {
@@ -110,7 +118,17 @@ export function readWorkingTreeSnapshot(repo: Repository): Snapshot {
       throw error;
     }
   }
-  return { repoId: repo.id, commitSha: `working-tree@${commitSha}`, files };
+  const configFiles = new Map<string, string>();
+  for (const configPath of git(repo.root, ["ls-files", "--cached", "--others", "--exclude-standard", "-z"]).split("\0")
+    .filter((item) => PROJECT_CONFIG.test(item) && !item.split("/").some((part) => EXCLUDED_DIRECTORY.test(part))).slice(0, 100)) {
+    const absolutePath = path.resolve(repo.root, configPath);
+    try {
+      if (!absolutePath.startsWith(`${repo.root}${path.sep}`) || !lstatSync(absolutePath).isFile()) continue;
+      const content = readFileSync(absolutePath, "utf8");
+      if (Buffer.byteLength(content) <= 128 * 1024) configFiles.set(configPath, content);
+    } catch { /* Deleted working-tree config is unavailable. */ }
+  }
+  return { repoId: repo.id, commitSha: `working-tree@${commitSha}`, files, configFiles };
 }
 
 export function changedPaths(repo: Repository, baseSha: string, headSha: string): Set<string> {

@@ -56,6 +56,8 @@ export interface EvidenceReviewResult {
   baseSha: string;
   headSha: string;
   findings: Finding[];
+  lifecycleCandidates: ReturnType<typeof reviewCommits>["lifecycleCandidates"];
+  coverageGaps: string[];
   forgePlans: ForgePlan[];
   atlas: { commitSha: string; relationshipCount: number; unknownCount: number };
   feed: { inserted: number; duplicates: number; receipts: Array<{ eventId: string; receiptId: string; curation: { state: string; reason: string; trainingEligible: false } }> };
@@ -103,16 +105,18 @@ export function storeForgeProofs(repoPath: string, pairs: Array<{ plan: ForgePla
 export function reviewWithEvidence(repoPath: string, baseRef: string, headRef = "HEAD"): EvidenceReviewResult {
   const repo = openRepository(repoPath);
   const review = reviewCommits(repo.root, baseRef, headRef);
-  if (review.findings.length > 20) throw new Error("Evidence workflow exceeds 20 candidate findings; narrow the diff");
+  if (review.findings.length + review.lifecycleCandidates.length > 40) throw new Error("Evidence workflow exceeds 40 candidate observations; narrow the diff");
   const atlas = mapRepository(repo.root, review.headSha);
   const forgePlans = planProofs(repo.root, review);
   const repository = { id: repo.id, locator: repo.root, baseSha: review.baseSha, headSha: review.headSha };
   const records: CoreEvidence[] = [];
   const observation = evidence("source_observation", "observation", repository, [], [], {
-    mode: "deterministic", findingCount: review.findings.length, warnings: review.warnings.slice(0, 20),
+    mode: "deterministic", findingCount: review.findings.length,
+    lifecycleCandidateCount: review.lifecycleCandidates.length, coverageGaps: review.coverageGaps,
+    warnings: review.warnings.slice(0, 20),
   });
   records.push(observation);
-  const relevant = new Set(review.findings.flatMap((finding) => finding.sourceRefs.map((ref) => ref.path)));
+  const relevant = new Set([...review.findings, ...review.lifecycleCandidates].flatMap((finding) => finding.sourceRefs.map((ref) => ref.path)));
   const edges = atlas.imports.filter((item) => relevant.has(item.from) || (item.to !== null && relevant.has(item.to))).slice(0, 20);
   const graph = evidence("atlas_relationship", "observation", repository, edges.map((edge) => edge.sourceRef), [observation.evidenceId], {
     commitSha: atlas.snapshot.commitSha,
@@ -129,12 +133,17 @@ export function reviewWithEvidence(repoPath: string, baseRef: string, headRef = 
     const plan = forgePlans.find((item) => item.findingId === finding.id)!;
     records.push(evidence("forge_plan", "hypothesis", repository, finding.sourceRefs, [candidate.evidenceId], { ...plan }));
   }
+  for (const candidate of review.lifecycleCandidates) {
+    records.push(evidence("verdict_candidate", "hypothesis", repository, candidate.sourceRefs,
+      [observation.evidenceId, graph.evidenceId], { findingId: candidate.id, title: candidate.title,
+        rule: candidate.rule, status: candidate.status, limitation: candidate.limitation }));
+  }
 
   // Feed owns event identity and sanitation; construct the envelope there, then ingest in one transaction.
   const response = ingestRecords(repo.root, records);
   return {
     schema: "kausen.evidence.review.v1", repoId: repo.id, baseSha: review.baseSha, headSha: review.headSha,
-    findings: review.findings, forgePlans,
+    findings: review.findings, lifecycleCandidates: review.lifecycleCandidates, coverageGaps: review.coverageGaps, forgePlans,
     atlas: { commitSha: atlas.snapshot.commitSha, relationshipCount: atlas.imports.length, unknownCount: atlas.imports.filter((edge) => edge.status === "unknown").length },
     feed: response, warnings: review.warnings,
   };

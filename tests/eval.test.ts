@@ -12,7 +12,7 @@ test("owned Crew evaluation covers eight roles without claiming real-world quali
   assert.equal(report.origin, "owned_synthetic_fixture");
   assert.equal(report.status, "passed");
   assert.equal(report.roles.length, 9); // eight members plus Crew coordination
-  assert.equal(report.roles.reduce((sum, role) => sum + role.total, 0), 20);
+  assert.equal(report.roles.reduce((sum, role) => sum + role.total, 0), 22);
   assert.ok(report.roles.every((role) => role.passed === role.total));
   assert.equal(report.trainingEligible, false);
   assert.equal(report.modelQualityClaim, null);

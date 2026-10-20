@@ -31,8 +31,10 @@ export function evaluateCrewFixture(): CrewEvaluation {
   const previousData = process.env.KAUSEN_DATA_DIR;
   process.env.KAUSEN_DATA_DIR = privateData;
   const fixture: Record<string, string> = {
-    "src/lib.ts": "export const oldName = 1;\n",
+    "src/lib.ts": "export const oldName = 1;\nexport const stable = 2;\n",
     "src/main.ts": 'import { oldName } from "./lib.js";\nimport external from "external-package";\nexport const value = oldName;\n',
+    "tsconfig.json": JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@/*": ["src/*"] } } }),
+    "src/alias.ts": 'import { stable } from "@/lib";\nexport const aliasValue = stable;\n',
     "tests/review.test.js": "// Owned fixture declaration. Kausen must not execute this file.\n",
   };
   const fixtureDigest = createHash("sha256").update(JSON.stringify(fixture)).digest("hex");
@@ -57,7 +59,8 @@ export function evaluateCrewFixture(): CrewEvaluation {
     for (const [name, content] of Object.entries(fixture)) save(name, content);
     git("add", "."); git("commit", "-qm", "base fixture");
     const base = git("rev-parse", "HEAD");
-    save("src/lib.ts", "const oldName = 1;\n");
+    save("src/lib.ts", "const oldName = 1;\nexport const stable = 2;\n");
+    save("src/scheduler.ts", 'export async function due() {\n  try { await dispatchCall(); } catch { return Response.json({ ok: true }); }\n}\n');
     save("config.ts", `export const marker = "${fakeSecret}";\n`);
     save(".github/workflows/ci.yml", "permissions: write-all\nsteps:\n  - uses: actions/checkout@v4\n");
     git("add", "."); git("commit", "-qm", "regression fixture");
@@ -78,8 +81,10 @@ export function evaluateCrewFixture(): CrewEvaluation {
     check("verdict", "removed_export_candidate", report.roles.verdict.findings.length === 1 && finding?.removedExport === "oldName");
     check("verdict", "exact_base_head_refs", finding?.sourceRefs[0].commitSha === base && finding?.sourceRefs[1].commitSha === head);
     check("verdict", "benign_change_no_candidate", benignReview.findings.length === 0);
+    check("verdict", "caught_scheduler_failure_candidate", report.roles.verdict.lifecycleCandidates.some((item) => item.rule === "success_after_caught_failure") && benignReview.lifecycleCandidates.length === 0);
     check("atlas", "direct_edge", graph.imports.some((edge) => edge.from === "src/main.ts" && edge.to === "src/lib.ts" && edge.status === "direct"));
     check("atlas", "external_edge_unknown", graph.imports.some((edge) => edge.specifier === "external-package" && edge.status === "unknown"));
+    check("atlas", "configured_alias_direct", graph.imports.some((edge) => edge.specifier === "@/lib" && edge.to === "src/lib.ts" && edge.status === "direct"));
     check("atlas", "new_module_does_not_remove_edge", graphDiff.removed.length === 0);
     check("forge", "plan_needs_approval", report.roles.forge.plans.length === 1 && report.roles.forge.proofs[0]?.status === "needs_approval");
     check("forge", "no_execution_or_approval_use", report.roles.forge.proofs.every((proof) => proof.origin === "no_execution") && !existsSync(path.join(privateData, "forge", "approval-uses")));
@@ -87,7 +92,7 @@ export function evaluateCrewFixture(): CrewEvaluation {
     check("navigator", "bounded_acyclic_plan", tasks.length === 5 && tasks.every((task, index) => task.dependsOn.every((id) => tasks.findIndex((candidate) => candidate.id === id) < index)));
     check("navigator", "execution_gate", tasks.some((task) => task.owner === "forge" && task.approval === "required_before_execution"));
     check("patch", "unapplied_modifier_proposal", report.roles.patch.proposals.length === 1 && report.roles.patch.proposals[0]?.status === "proposed" && report.roles.patch.proposals[0]?.applied === false);
-    check("patch", "source_untouched", readFileSync(path.join(repo, "src/lib.ts"), "utf8") === "const oldName = 1;\n");
+    check("patch", "source_untouched", readFileSync(path.join(repo, "src/lib.ts"), "utf8") === "const oldName = 1;\nexport const stable = 2;\n");
     const security = report.roles.sentinel.scan;
     check("sentinel", "credential_and_workflow_patterns", ["credential_pattern", "workflow_write_permission", "unpinned_action"].every((rule) => security.findings.some((item) => item.rule === rule)));
     check("sentinel", "no_plaintext_secret", !JSON.stringify(security).includes(fakeSecret));

@@ -273,7 +273,7 @@ function main(args: string[]): void {
     if (!base || !goal || (analysisOnly !== undefined && analysisOnly !== "on") || !only("--base", "--head", "--goal", "--path", "--input", "--repo", "--analysis-only")) throw new Error("Crew run requires --base REF --goal TEXT; --analysis-only accepts on");
     const result = runCrew(repo, base, head, goal, options.get("--path"), options.get("--input"), analysisOnly !== "on");
     if (format === "summary") { process.stdout.write(`${JSON.stringify(summarizeCrew(result, analysisOnly === "on"))}\n`); return; }
-    printResult(result, `Kausen Crew ${result.runId}: ${result.status}; ${result.roles.verdict.findings.length} Verdict candidates, ${result.roles.sentinel.scan.findings.length} Sentinel findings, ${result.roles.curator.receipts.length} Feed receipts`);
+    printResult(result, `Kausen Crew ${result.runId}: ${result.status}; ${result.roles.verdict.findings.length} export candidates, ${result.roles.verdict.lifecycleCandidates.length} lifecycle candidates, ${result.roles.sentinel.scan.findings.length} Sentinel findings, ${result.roles.curator.receipts.length} Feed receipts`);
     return;
   }
   if (product === "evidence" && command === "review") {
@@ -283,12 +283,17 @@ function main(args: string[]): void {
     const result = reviewWithEvidence(repo, base, options.get("--head") ?? "HEAD");
     if (format === "json") process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     else {
-      process.stdout.write(`Kausen evidence ${result.baseSha}..${result.headSha}: ${result.findings.length} Verdict candidates, ${result.atlas.relationshipCount} Atlas relationships\n`);
+      process.stdout.write(`Kausen evidence ${result.baseSha}..${result.headSha}: ${result.findings.length} export candidates, ${result.lifecycleCandidates.length} lifecycle candidates, ${result.atlas.relationshipCount} Atlas relationships\n`);
       for (const finding of result.findings) {
         const plan = result.forgePlans.find((item) => item.findingId === finding.id);
         process.stdout.write(`- ${finding.title} [candidate; Forge ${plan?.status ?? "inconclusive"}]\n`);
         for (const ref of finding.sourceRefs) process.stdout.write(`  ${ref.path}:${ref.line}@${ref.commitSha}\n`);
       }
+      for (const candidate of result.lifecycleCandidates) {
+        process.stdout.write(`- ${candidate.title} [candidate; ${candidate.rule}; no Forge proof]\n`);
+        for (const ref of candidate.sourceRefs) process.stdout.write(`  ${ref.path}:${ref.line}@${ref.commitSha}\n`);
+      }
+      for (const gap of result.coverageGaps) process.stdout.write(`Coverage gap: ${gap}\n`);
       process.stdout.write(`Feed: ${result.feed.inserted} stored, ${result.feed.duplicates} replayed; ${result.feed.receipts.length} receipts; training denied\n`);
     }
     return;
@@ -336,6 +341,12 @@ function main(args: string[]): void {
         const [removed, consumer] = finding.sourceRefs;
         process.stdout.write(`- ${finding.title}\n  Removed: ${removed.path}:${removed.line}@${removed.commitSha}\n  Import: ${consumer.path}:${consumer.line}@${consumer.commitSha}\n`);
       }
+      process.stdout.write(`${result.lifecycleCandidates.length} lifecycle review candidates\n`);
+      for (const candidate of result.lifecycleCandidates) {
+        process.stdout.write(`- ${candidate.title} [${candidate.rule}]\n`);
+        for (const ref of candidate.sourceRefs) process.stdout.write(`  ${ref.path}:${ref.line}@${ref.commitSha}\n`);
+      }
+      for (const gap of result.coverageGaps) process.stdout.write(`Coverage gap: ${gap}\n`);
       for (const warning of result.warnings) process.stdout.write(`Warning: ${warning}\n`);
       process.stdout.write(`Learning event: ${learningEvent.eventId} [${learningEvent.eligibility}]\n`);
     }

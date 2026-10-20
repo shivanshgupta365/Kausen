@@ -19,7 +19,8 @@ export interface CrewResult {
   status: "needs_approval" | "analyzed";
   learningEvents: Partial<Record<"verdict" | "atlas" | "forge" | "navigator" | "patch" | "sentinel" | "trace" | "curator", string>>;
   roles: {
-    verdict: { status: "analyzed"; findings: ReturnType<typeof reviewWithEvidence>["findings"] };
+    verdict: { status: "analyzed"; findings: ReturnType<typeof reviewWithEvidence>["findings"];
+      lifecycleCandidates: ReturnType<typeof reviewWithEvidence>["lifecycleCandidates"]; coverageGaps: string[] };
     atlas: { status: "analyzed"; graphDiff: ReturnType<typeof diffRepositoryGraphs>; impact: ReturnType<typeof impactRepository> | null };
     forge: { status: "needs_approval" | "inconclusive" | "analyzed"; plans: ReturnType<typeof reviewWithEvidence>["forgePlans"]; proofs: ReturnType<typeof runApprovedProof>[]; receipts: ReturnType<typeof storeForgeProofs>["receipts"] };
     navigator: { status: "planned"; plan: ReturnType<typeof planWork> };
@@ -40,6 +41,7 @@ export interface CrewSummary {
   analysisOnly: boolean;
   counts: {
     verdictCandidates: number;
+    lifecycleCandidates: number;
     atlasAddedEdges: number;
     atlasRemovedEdges: number;
     atlasUnknownEdges: number;
@@ -60,6 +62,7 @@ export function summarizeCrew(result: CrewResult, analysisOnly: boolean): CrewSu
     baseSha: result.baseSha, headSha: result.headSha, status: result.status, analysisOnly,
     counts: {
       verdictCandidates: result.roles.verdict.findings.length,
+      lifecycleCandidates: result.roles.verdict.lifecycleCandidates.length,
       atlasAddedEdges: result.roles.atlas.graphDiff.added.length,
       atlasRemovedEdges: result.roles.atlas.graphDiff.removed.length,
       atlasUnknownEdges: result.roles.atlas.graphDiff.unknown,
@@ -79,7 +82,8 @@ export function runCrew(repoPath: string, baseRef: string, headRef: string, goal
   const evidence = reviewWithEvidence(repoPath, baseRef, headRef);
   const review: ReviewResult = {
     schemaVersion: 1, mode: "deterministic", repoId: evidence.repoId,
-    baseSha: evidence.baseSha, headSha: evidence.headSha, findings: evidence.findings, warnings: evidence.warnings,
+    baseSha: evidence.baseSha, headSha: evidence.headSha, findings: evidence.findings,
+    lifecycleCandidates: evidence.lifecycleCandidates, coverageGaps: evidence.coverageGaps, warnings: evidence.warnings,
   };
   const graphDiff = diffRepositoryGraphs(repoPath, evidence.baseSha, evidence.headSha);
   const impact = target ? impactRepository(repoPath, evidence.headSha, target) : null;
@@ -99,7 +103,7 @@ export function runCrew(repoPath: string, baseRef: string, headRef: string, goal
     recordAnalysisEvent({ repoPath, commitSha: evidence.headSha, eventType,
       summary: { runId, baseSha: evidence.baseSha, ...summary } }).eventId;
   const learningEvents: CrewResult["learningEvents"] = {
-    verdict: record("verdict_review", { candidateCount: evidence.findings.length }),
+    verdict: record("verdict_review", { candidateCount: evidence.findings.length, lifecycleCandidateCount: evidence.lifecycleCandidates.length }),
     atlas: record("atlas_map", { addedEdges: graphDiff.added.length, removedEdges: graphDiff.removed.length }),
     forge: record("forge_plan", { planCount: evidence.forgePlans.length, proofCount: proofs.filter((proof) => proof.origin === "approved_isolated_container").length,
       status: proofs.some((proof) => proof.status === "needs_approval") ? "needs_approval" : "inconclusive" }),
@@ -113,7 +117,8 @@ export function runCrew(repoPath: string, baseRef: string, headRef: string, goal
     schema: "kausen.crew.report.v1", runId, repoId: evidence.repoId, baseSha: evidence.baseSha, headSha: evidence.headSha, learningEvents,
     status: proofs.some((proof) => proof.status === "needs_approval") ? "needs_approval" : "analyzed",
     roles: {
-      verdict: { status: "analyzed", findings: evidence.findings },
+      verdict: { status: "analyzed", findings: evidence.findings,
+        lifecycleCandidates: evidence.lifecycleCandidates, coverageGaps: evidence.coverageGaps },
       atlas: { status: "analyzed", graphDiff, impact },
       forge: { status: proofs.some((proof) => proof.status === "needs_approval") ? "needs_approval" : proofs.length === 0 || proofs.some((proof) => proof.status === "inconclusive") ? "inconclusive" : "analyzed", plans: evidence.forgePlans, proofs, receipts: proofFeed.receipts },
       navigator: { status: "planned", plan: navigation },

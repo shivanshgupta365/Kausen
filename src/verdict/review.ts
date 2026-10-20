@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { changedPaths, openRepository, readSnapshot, resolveCommit } from "../core/git.js";
 import { buildModuleMap, type SourceRef } from "../core/source.js";
+import { inspectLifecycle, type LifecycleCandidate } from "./lifecycle.js";
 
 export interface Finding {
   id: string;
@@ -21,6 +22,8 @@ export interface ReviewResult {
   baseSha: string;
   headSha: string;
   findings: Finding[];
+  lifecycleCandidates: LifecycleCandidate[];
+  coverageGaps: string[];
   warnings: string[];
 }
 
@@ -29,12 +32,14 @@ export function reviewCommits(repoPath: string, baseRef: string, headRef = "HEAD
   const baseSha = resolveCommit(repo, baseRef);
   const headSha = resolveCommit(repo, headRef);
   const base = buildModuleMap(readSnapshot(repo, baseSha));
-  const head = buildModuleMap(readSnapshot(repo, headSha));
+  const headSnapshot = readSnapshot(repo, headSha);
+  const head = buildModuleMap(headSnapshot);
   const changed = changedPaths(repo, baseSha, headSha);
   const baseByPath = new Map(base.modules.map((module) => [module.path, module]));
   const headByPath = new Map(head.modules.map((module) => [module.path, module]));
   const findings: Finding[] = [];
   const warnings = [...new Set([...base.warnings, ...head.warnings])];
+  const lifecycle = inspectLifecycle(headSnapshot, changed);
 
   for (const changedPath of [...changed].sort()) {
     const oldModule = baseByPath.get(changedPath);
@@ -55,7 +60,7 @@ export function reviewCommits(repoPath: string, baseRef: string, headRef = "HEAD
             removedExport: oldExport.name,
             sourceRefs: [oldExport.sourceRef, importerRef],
             explanation: `${changedPath} no longer directly exports ${oldExport.name}, but ${imported.from} still imports it.`,
-            limitation: "Static direct-export/import check only; re-exports, aliases, generated code, and runtime behavior were not verified.",
+            limitation: "Static direct-export/import check only; inherited or ambiguous aliases, re-export chains, generated code, and runtime behavior were not verified.",
           });
         }
       }
@@ -69,6 +74,10 @@ export function reviewCommits(repoPath: string, baseRef: string, headRef = "HEAD
     baseSha,
     headSha,
     findings,
+    lifecycleCandidates: lifecycle.slice(0, 20),
+    coverageGaps: ["Lifecycle candidates are single-file syntax patterns, not proof of reachable failures or end-to-end schedule behavior",
+      "Cancellation across queues, provider outcomes and runtime deadlines require explicit integration tests and telemetry",
+      ...(lifecycle.length > 20 ? [`Lifecycle candidate output was capped at 20 of ${lifecycle.length}; narrow the diff`] : [])],
     warnings,
   };
 }
