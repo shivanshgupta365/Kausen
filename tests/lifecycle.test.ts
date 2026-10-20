@@ -104,3 +104,62 @@ test("Atlas keeps ambiguous alias targets unknown and reports one warning", () =
   assert.ok(graph.imports.filter((item) => item.specifier === "@/lib").every((item) => item.status === "unknown"));
   assert.equal(graph.warnings.filter((warning) => warning.includes("Ambiguous alias @/lib")).length, 1);
 }));
+
+test("control-centre regression fixtures expose lifecycle review gaps as candidates", () => withRepo((root, save, commit) => {
+  save("src/control.ts", "export const baseline = true;\n");
+  const base = commit("baseline");
+  save("src/control.ts", `
+export async function browserSession() {
+  markAppointmentsReminded(familyId, ids);
+  const token = await mintRealtimeVoiceToken();
+  logCall({ status: "in_progress" });
+  return token;
+}
+export function display(call: any) {
+  if (call.status !== "missed") return call.status;
+  return call.acceptedAt ? "provider_failed" : "not_placed";
+}
+export function queue(calls: any[]) { return calls.filter(call => isActive(call.status)); }
+export async function saveFamily(times: string[]) {
+  if (!await scheduleFitsCapacity(times)) throw Error("conflict");
+  mutateStore(store => { store.family.callTimes = times; });
+}
+export function saveAdmin(times: string[]) {
+  mutateStore(store => { store.family.callTimes = times; });
+}
+export function normalize(family: any) {
+  return { callTimes: family.callTimes?.length ? family.callTimes : ["08:00", "20:00"] };
+}
+`);
+  const head = commit("unsafe lifecycle fixtures");
+  const review = reviewCommits(root, base, head);
+  const rules = new Set(review.lifecycleCandidates.map(candidate => candidate.rule));
+  for (const rule of ["state_before_delivery", "session_live_before_connection", "ambiguous_call_outcome", "stale_live_filter", "schedule_admission_race", "schedule_write_without_admission", "default_schedule_activation"] as const)
+    assert.ok(rules.has(rule), `missing fixture candidate: ${rule}`);
+  assert.ok(review.lifecycleCandidates.every(candidate => candidate.status === "candidate"));
+  assert.equal(review.findings.length, 0, "syntax candidates are not verified findings");
+}));
+
+test("evidence-driven outcomes, fresh browser sessions, admitted schedules and paused defaults avoid these candidates", () => withRepo((root, save, commit) => {
+  save("src/control.ts", "export const baseline = true;\n");
+  const base = commit("baseline");
+  save("src/control.ts", `
+export async function browserSession() {
+  const token = await mintRealtimeVoiceToken();
+  logCall({ status: "starting" });
+  return token;
+}
+export function delivery(evidence: any) {
+  if (evidence.playbackAcknowledged) markAppointmentsReminded(familyId, evidence.spokenIds);
+}
+export function display(call: any) { return classifyOutcomeFromEvidence(call); }
+export function queue(calls: any[]) { return calls.filter(call => isActive(call.status) && isFresh(call)); }
+export async function saveFamily(times: string[]) { return await saveFamilySchedule({ times }); }
+export async function saveAdmin(times: string[]) { return await admitSchedule({ times }); }
+export function normalize(family: any) {
+  return { callTimes: family.callTimes ?? [], preferredTimes: ["08:00", "20:00"] };
+}
+`);
+  const head = commit("safe lifecycle fixtures");
+  assert.equal(reviewCommits(root, base, head).lifecycleCandidates.length, 0);
+}));

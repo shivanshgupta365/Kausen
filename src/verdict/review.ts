@@ -77,6 +77,8 @@ export function reviewCommits(repoPath: string, baseRef: string, headRef = "HEAD
     lifecycleCandidates: lifecycle.slice(0, 20),
     coverageGaps: ["Lifecycle candidates are single-file syntax patterns, not proof of reachable failures or end-to-end schedule behavior",
       "Cancellation across queues, provider outcomes and runtime deadlines require explicit integration tests and telemetry",
+      "Admission atomicity, browser liveness and delivery evidence are name-based local review candidates; helper implementations, SQL locks, callbacks and upstream filters remain unverified",
+      "Default schedule activation and outcome labels require end-to-end fixtures; absence of a syntax candidate is not coverage",
       ...(lifecycle.length > 20 ? [`Lifecycle candidate output was capped at 20 of ${lifecycle.length}; narrow the diff`] : [])],
     warnings,
   };

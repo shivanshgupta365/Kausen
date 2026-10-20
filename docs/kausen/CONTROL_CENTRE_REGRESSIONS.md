@@ -1,0 +1,54 @@
+# Control Centre lifecycle regression lessons — 2026-10-20
+
+These sanitized cases were reproduced by source inspection in the explicitly
+selected CuraFamily repository. This document contains no caller identity,
+telephone number, health record, transcript, provider token or private runtime
+log. They are engineering review lessons, not training samples or user-adjudicated
+rewards. Automatic collection/training stays paused.
+
+| Case | Observed failure shape | Review candidate | Required proof beyond syntax |
+| --- | --- | --- | --- |
+| Ambiguous outcomes | Only missed status is classified; raw failed bypasses placement evidence | `ambiguous_call_outcome` | Provider accepted/ringing/answered/end timestamps and rejected vs unknown fixtures; zero duration proves nothing |
+| Stale live browser session | Token mint immediately logs in-progress; active-status queue never expires | `session_live_before_connection`, `stale_live_filter` | Connected callback, 15s heartbeat, >=90s stale boundary, disconnect/reconnect and old history |
+| Missing admin admission | Legacy admin function writes callTimes directly | `schedule_write_without_admission` | Every onboarding/family/admin/test route invokes shared admission |
+| Concurrent saves | Capacity reads before separate schedule mutation | `schedule_admission_race` | Two concurrent transactions, same carrier; exactly one admitted; verify actual database lock |
+| Default activation | Empty callTimes normalizes to literal default times | `default_schedule_activation` | Explicit pause and unconfirmed onboarding preferences remain non-dispatchable after reload |
+| Premature reminders | markAppointmentsReminded executes before token mint | broadened `state_before_delivery` | Failed mint / disconnected client cannot mark delivery; relevant playback evidence only |
+
+`tests/lifecycle.test.ts` contains positive and negative owned fixtures for these
+shapes. Safe fixtures use evidence classification, freshness checks, shared
+admission and empty defaults. Passing them proves only those fixture contracts.
+The classifier recognizes narrow names and local syntax; a renamed helper or
+cross-file implementation can bypass it. A helper name can also conceal an
+unsafe implementation. Candidates retain source references and limitations;
+none becomes a verified finding automatically.
+
+Coverage gaps remain explicit in Verdict output: cross-file state transitions,
+provider-event ordering, cancellation, unknown placement, DST/date math, real
+SQL isolation, runtime deployments, privacy consent, and upstream filtering
+require integration evidence. No model-assisted review, model training,
+production telemetry ingestion, external upload or quality claim was added.
+
+## Additional review findings caught during this implementation
+
+- An OAuth token refresh performed an unconditional credential UPDATE after a
+  remote await. Disconnect or reauthorization during that await could be
+  overwritten. The fix uses a compare-and-swap on the exact encrypted credential
+  and verifies that same credential/account snapshot before publishing imports.
+  Disposable PostgreSQL tests cover disconnect during refresh and reconnect
+  during report fetch. Verdict does not yet prove this cross-await race.
+- A browser visibility handler reset its page identity. Tab focus therefore
+  invented a new page view and recounted impressions. A VM browser fixture now
+  checks focus, route changes and consent withdrawal. Verdict has no DOM or
+  IntersectionObserver semantic analysis.
+- A schedule idempotency replay returned an old result and then copied old
+  request values back into memory after a newer DB revision. Re-reading the
+  canonical schedule prevents the memory/database divergence. Cross-request
+  idempotency history is beyond local syntax inspection.
+- Pausing a due-but-unclaimed test canceled its phone attempt while leaving its
+  occurrence queued. Repair must cancel the matching unplaced occurrence while
+  retaining active/uncertain-call reservations. This requires paired-store
+  state-transition fixtures; a file-level candidate cannot establish it.
+
+These notes are sanitized engineering feedback only. No claim is made that
+recording them trains a model or improves measured real-project accuracy.
