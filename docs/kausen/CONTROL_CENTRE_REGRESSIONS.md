@@ -81,6 +81,54 @@ production telemetry ingestion, external upload or quality claim was added.
 These notes are sanitized engineering feedback only. No claim is made that
 recording them trains a model or improves measured real-project accuracy.
 
+## Synthetic provider timeout review
+
+The release audit reported two runs in which the xAI Hindi-negation fixture
+exhausted three 15-second requests. The other three xAI fixtures and all four
+Sarvam fixtures passed in those runs. These are synthetic statements, not
+customer transcripts. They establish a repeatable failure under that audit
+budget, not the provider's internal cause or a general language-quality result.
+
+Source inspection found that transcript analysis shared `XAI_MODEL` with other
+text workloads, defaulted to an old model alias, and requested JSON only through
+the prompt. Current official documentation says retired fast-model aliases
+redirect to a newer model and apply different reasoning settings:
+[retirement mapping](https://docs.x.ai/developers/migration/may-15-retirement).
+The provider also supports an explicit
+[JSON response format](https://docs.x.ai/developers/model-capabilities/text/structured-outputs).
+Model routing and reasoning latency are therefore hypotheses to measure before
+changing configuration; increasing the timeout alone does not establish a fix.
+
+The proposed check compares an explicit analysis-only model/reasoning setting
+on the same synthetic fixtures, records sanitized latency, resolved model,
+finish reason and token usage, and keeps the existing evidence validator.
+Preserve the failed fixture in the audit; never hide a provider timeout behind
+a successful basic-cue result. Deterministic tests can prove override isolation,
+JSON request shape and timeout reporting, but cannot prove live provider latency
+or semantic reliability. No training or production telemetry ingestion occurs.
+
+Follow-up: the release owner reported that bounded probe `39419608506` passed
+all eight synthetic vendor/fixture combinations using explicit `grok-4.3`,
+reasoning effort `none`, and JSON mode for xAI. Its negation case completed in
+2.877 seconds; the other xAI cases took 1.86–2.99 seconds. This small sample
+supports the targeted change, not a reliability guarantee. Local application
+regressions now check independent analysis-model selection, explicit effort
+validation, unchanged Sarvam request fields, evidence-validated Hindi negation,
+and visible failure after three 15-second request budgets. They do not make
+live provider requests or change training policy.
+
+## Broad versus scoped lint coverage
+
+The release owner reported that the broad `npm run lint` check failed on
+existing unescaped JSX apostrophes in marketing `Film.tsx` (lines 17, 18 and 40)
+and `HealthRecord.tsx` (line 45). The release CI lint command covers
+`src`, `scripts` and `tests`, so a passing scoped run does not prove that the
+marketing tree or the whole repository passes lint. Preserve both results and
+their exact command scopes in release evidence; do not label broad lint green
+or silently reclassify excluded files as checked. These marketing issues were
+not repaired as part of this review. This is a verification coverage lesson,
+not evidence of improved model detection or a reason to change paused training.
+
 ## Deployed navigation verification
 
 A forecast row used its composite occurrence ID as the Scheduler Manager familyId query parameter. The editor therefore could not select the intended family. Correct links use the explicit familyId; test-series rows without a family link to the manager without an invalid identifier. Source/type checks passed before the live UI check found this; validate rendered link destinations against canonical backend identity fields. This is an engineering finding, not model-training feedback or evidence of improved detector accuracy.
