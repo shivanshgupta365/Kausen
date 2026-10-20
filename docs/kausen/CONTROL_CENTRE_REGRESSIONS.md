@@ -80,3 +80,7 @@ production telemetry ingestion, external upload or quality claim was added.
 
 These notes are sanitized engineering feedback only. No claim is made that
 recording them trains a model or improves measured real-project accuracy.
+
+## Deployed navigation verification
+
+A forecast row used its composite occurrence ID as the Scheduler Manager familyId query parameter. The editor therefore could not select the intended family. Correct links use the explicit familyId; test-series rows without a family link to the manager without an invalid identifier. Source/type checks passed before the live UI check found this; validate rendered link destinations against canonical backend identity fields. This is an engineering finding, not model-training feedback or evidence of improved detector accuracy.
