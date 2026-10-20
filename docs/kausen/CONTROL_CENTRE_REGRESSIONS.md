@@ -49,6 +49,18 @@ production telemetry ingestion, external upload or quality claim was added.
   occurrence queued. Repair must cancel the matching unplaced occurrence while
   retaining active/uncertain-call reservations. This requires paired-store
   state-transition fixtures; a file-level candidate cannot establish it.
+- A scheduling transaction held a database connection and advisory lock, then
+  checked access using another pooled connection. Concurrent saves could occupy
+  the remaining pool connections waiting for that lock, starving its holder.
+  Access checks now use the existing transaction. A bounded-pool fixture with
+  billing enabled is still required to prove this failure path; local syntax
+  and billing-disabled concurrency fixtures do not establish coverage.
+- Analytics authorization and account selection kept the connection status
+  `connection_required` until the first import, while the UI disabled import
+  under that status. The first manual import was therefore unreachable despite
+  valid authorization. Import eligibility must use explicit authorization,
+  account selection and provider readiness, independently of import success.
+  Review requires the actual callback-to-first-import UI/API sequence.
 
 These notes are sanitized engineering feedback only. No claim is made that
 recording them trains a model or improves measured real-project accuracy.
