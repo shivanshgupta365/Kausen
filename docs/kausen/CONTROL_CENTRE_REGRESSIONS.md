@@ -61,6 +61,22 @@ production telemetry ingestion, external upload or quality claim was added.
   valid authorization. Import eligibility must use explicit authorization,
   account selection and provider readiness, independently of import success.
   Review requires the actual callback-to-first-import UI/API sequence.
+- A claim query acquired an advisory lock inside the same SQL statement that
+  read carrier reservations. Its statement snapshot could predate a schedule
+  writer's commit even after waiting for that lock, admitting a conflicting
+  call. The repair acquires the transaction lock in a separate statement before
+  the READ COMMITTED claim query and samples the clock after the wait. A real
+  two-connection fixture must hold the writer open, begin the waiting claim,
+  commit the new reservation, and verify the claim sees it. Merely finding a
+  lock call in source does not prove freshness or serialization. The application
+  now includes that PostgreSQL fixture, observing the wait through `pg_locks`;
+  Kausen's local syntax checks do not reproduce that runtime proof.
+- Dispatch checked the deadline before an awaited bootstrap/revalidation, then
+  could call the provider after that slow step exhausted the placement window.
+  The repair rechecks immediately after the final awaited validation and at
+  the carrier boundary. Clock-controlled tests must advance time during the
+  bootstrap and assert zero provider placement calls for expired attempts.
+  A deadline check earlier in the function is insufficient evidence.
 
 These notes are sanitized engineering feedback only. No claim is made that
 recording them trains a model or improves measured real-project accuracy.
