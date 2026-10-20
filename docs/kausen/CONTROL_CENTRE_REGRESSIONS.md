@@ -125,9 +125,46 @@ and `HealthRecord.tsx` (line 45). The release CI lint command covers
 `src`, `scripts` and `tests`, so a passing scoped run does not prove that the
 marketing tree or the whole repository passes lint. Preserve both results and
 their exact command scopes in release evidence; do not label broad lint green
-or silently reclassify excluded files as checked. These marketing issues were
-not repaired as part of this review. This is a verification coverage lesson,
+or silently reclassify excluded files as checked. The initial review did not
+repair these marketing issues. In the follow-up, the release owner escaped the
+four apostrophes without changing visible copy and reported broad lint at
+zero errors and seven warnings. The earlier scoped result still does not
+retroactively establish broad coverage. This is a verification coverage lesson,
 not evidence of improved model detection or a reason to change paused training.
+
+## Analysis must not block scheduled dispatch
+
+Review found that awaited post-call analysis ran on the dispatch path. Its
+three 15-second provider attempts and retry delays could take 45.75 seconds,
+while the bridge's internal request timeout was only 25 seconds. Slow analysis,
+retention work or a slow carrier-reconciliation request could therefore delay
+unrelated due calls. A bounded timeout on each dependency does not establish a
+bounded dispatch loop, and a shorter outer timeout does not cancel work that
+the inner service continues executing.
+
+Static Crew review missed this asynchronous dispatch-blocking failure class.
+Existing local syntax candidates did not establish the call graph, cumulative
+timeout budget, event-lease lifetime or independent scheduling progress. This
+remains an explicit detector coverage gap; adding the finding to this document
+does not make it an automated check or prove improved detector accuracy.
+
+The release owner reported that Cura change `88f4b6d` separates analysis and
+retention tasks and per-attempt carrier reconciliation from dispatch, uses a
+55-second internal analysis budget within a 120-second event lease, and drains
+the bridge for up to 90 seconds before the application's 30-second stop window.
+Stopping checks after claim and final bootstrap prevent newly claimed work
+from being placed during shutdown. Non-placement explanations now agree with
+the recorded failure reason, while provider acceptance/answer evidence takes
+precedence over a generic local failure label.
+
+Reported local verification: 65 engine/runtime tests, 21 UI/release tests,
+scoped lint and TypeScript checks passed. Regression evidence must exercise a
+pending analysis/reconciliation request while a different due call progresses,
+lease/timeout boundaries, and shutdown during awaited claim/bootstrap. Those
+checks establish the exercised application behavior, not a guarantee against
+all timing failures. CI for PR 90 was still running when this note was written;
+no completed CI or deployed-runtime result is inferred here. Training remains
+paused and no production transcripts are included.
 
 ## Deployed navigation verification
 
