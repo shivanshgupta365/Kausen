@@ -1,0 +1,8 @@
+{
+  "benchmarkId": "finding-review-v1",
+  "fileSha256": "da12c85f8a591f8687d7264c5dadb37b43f067608f0195b21ba4feecf0d8dee5",
+  "releaseQualification": false,
+  "schema": "kausen.mind.benchmark-manifest.v1",
+  "scope": "owned synthetic deterministic finding-review examples",
+  "taskCount": 16
+}

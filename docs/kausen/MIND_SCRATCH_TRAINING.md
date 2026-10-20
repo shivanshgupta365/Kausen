@@ -1,5 +1,32 @@
 # Kausen Mind scratch training
 
+## Task-supervised path (research implementation)
+
+The new task path adds an evidence-gated alternative to raw code continuation. Its first task is deliberately narrow: predict whether a Verdict finding is accepted or rejected and give the human-recorded basis. `prepare_mind_task_dataset.py` accepts only an explicitly named, human-reviewed JSONL file; checks current per-repository consent and rights, exclusions, an approved isolated Forge regression proof, a matching human adjudication, source references, secret filtering, and the original 36-hour hold; then writes private repository-disjoint train/validation/test splits. A repository cannot cross splits. The preparation threshold is 40 examples, at least 8 in each split, and at least 3 repositories per split.
+
+Task preparation additionally requires `.kausen-local/learning/mind-task-training-policy.json` with schema version 1, `enabled: true`, `destination: "local-only"`, `trainingMode: "from-scratch-only"`, and `scope: "verified-finding-review-examples"`. This change does not create or enable that file. The repository's root instructions still pause training, so **no task dataset was prepared and no training run was launched**. The existing 2,081/209/683 source-text dataset is not used by this path, and the synthetic benchmark is never training data.
+
+The owned frozen `finding-review-v1` benchmark contains 16 balanced synthetic decisions over four fixture groups. It reports accuracy, macro F1, per-category scores, and an always-reject baseline. It does not execute generated code and is only a pipeline smoke benchmark; it is too small and synthetic to qualify a model for public use. The evaluator records only aggregate results, scans generated output for secret-like and PII-like text, and checks sampled 32-byte overlaps against training examples. These scans are diagnostics, not guarantees.
+
+The new MLX SFT runner learns a byte-level BPE tokenizer from the training split only and applies loss to answer tokens, not prompt tokens. It initializes every model weight randomly, preserves AdamW moments and sampler state at checkpoints, uses a warmup/cosine schedule, resumes only the same run configuration, and stops after repeated validation stalls. It evaluates the held-out task split after selecting the validation checkpoint. All candidate artifacts stay in the ignored `.kausen-local/learning/mind-task-runs/` directory; no candidate is promoted.
+
+The input record schema is `kausen.mind.task-example.v1` and includes `repoId`, current `policyVersion`, `baseSha`, `headSha`, `taskType: "finding_review"`, curated `prompt`, line-specific `sourceRefs`, a local `proofId`, and an `adjudicationEventId`. The target is derived from that adjudication's decision and basis; it is not accepted from a user-supplied label field. Before preparation, review every prompt and pass `--confirm-reviewed-input`. The output task text is private training data. Owner and license assertions are recorded evidence, not independent legal verification.
+
+```bash
+python3 plugins/kausen-codex/training/mind_task_data.py \
+  --input /absolute/path/to/reviewed-task-examples.jsonl \
+  --confirm-reviewed-input --confirm-no-active-claims
+python3 plugins/kausen-codex/training/train_mind_task_sft.py \
+  --dataset-id DATASET_SHA256 --steps 1000 --eval-interval 100
+python3 plugins/kausen-codex/training/train_mind_task_sft.py \
+  --dataset-id DATASET_SHA256 --resume-run-id mind-sft-DATASET12-s42-TIMESTAMP \
+  --steps 1000 --eval-interval 100
+python3 plugins/kausen-codex/training/evaluate_mind_finding_benchmark.py \
+  --run-id mind-sft-RUN_ID
+```
+
+These are future local commands, gated by the separate task policy and current repository instructions. The current pipeline does not create positive task labels, collect new files, or run automatically. Patch generation with executable pass/fail evaluation remains a later task: it needs a proof contract that validates the exact proposed patch, not merely a passing base/head test comparison.
+
 ## Latest bounded improvement cycle
 
 The newest experiment adds code-only filtering, a byte-level BPE tokenizer learned from the training repositories, and an explicit code-completion format. The model was initialized from random weights. Tokenizer fitting and model training used only the training split; validation selected checkpoints and the repository-held-out test split was evaluated at the end.
@@ -79,6 +106,6 @@ Generate locally from a saved candidate:
 
 The trainer verifies the current dataset digest, split hashes, repository policy versions, consent, exclusions, and claim sidecars before and during training. Artifacts are written beneath `.kausen-local/learning/scratch-runs/`, which is excluded from Git. `automation.json` keeps local collection enabled, sets `trainAutomatically` to false to prevent the older Qwen QLoRA worker from launching, and sets `scratchTrainingEnabled` to true. Scratch training itself is explicitly invoked; collection does not silently start another model run.
 
-## Next quality gates
+## Remaining quality gates
 
-Before considering a release, improve the tokenizer and instruction/target format, train over multiple complete epochs with checkpoints, add code-generation and completion benchmarks split by repository, compare against simple deterministic baselines, and inspect memorization and generated output. Held-out text loss alone is not a launch criterion.
+Before considering a release, grow the verified task set across more repositories and task categories, add sandboxed execution of generated patches under explicit Forge approvals, improve and compare tokenizer choices, measure out-of-domain and time-separated generalization, expand extraction and prompt-injection probes, and establish a meaningful minimum task-success bar. The 16-case synthetic benchmark and held-out text loss are not launch criteria.
