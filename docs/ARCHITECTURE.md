@@ -1,0 +1,7 @@
+# Current architecture and limits
+
+`src/cli.py` and `src/mcp.py` call the same local functions in `src/sonar.py`. The stdio MCP server has seven typed tools; unimplemented requested tools are intentionally absent. `inspect` enumerates bounded Git working-tree files and returns source path and line references. `index` saves only hashes, references, and repository identity under `~/.kausen-sonar/<repo-id>/index.json`; `status` compares current file hashes. The repository ID hashes the canonical local path and remote string without exposing the remote. No host repository files are written.
+
+The event analyzer accepts explicit, normalized metadata for one call ID. It ignores other call IDs, validates stages and timestamps, sorts timestamped events, and returns observed boundaries and unobserved stages. It never equates a boundary with a root cause. The WAV analyzer reads authorized local PCM samples in memory and returns bounded signal statistics. Neither raw events nor raw audio are persisted.
+
+Source matching is lexical and may produce false positives from comments or string literals. It does not prove dependencies, provider configuration, runtime ordering, or causal relationships. Timestamp order may be affected by clock skew. There is no credential store, provider adapter, architecture graph, verified-case learning, generalized memory, PBM adapter, or Crew bridge in this version. These require evidence and independent tests before claims can be expanded.
