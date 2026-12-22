@@ -7,6 +7,13 @@
 
 Kausen builds local-first engineering intelligence. Kausen Crew is its optional coordinated workflow; Verdict and Atlas remain independently usable products.
 
+**Kausen Sonar:** the current voice diagnostics engine, CLI/MCP plugin, Node
+capture adapters, contracts, tests and research results are also published in
+the dedicated public [Kausen-Sonar repository](https://github.com/shivanshgupta365/Kausen-Sonar).
+That self-contained package includes the shared quarantine policy and a setup
+guide. The older standalone Sonar 0.1.1 history remains separate on
+[`codex/sonar-standalone-recovered`](https://github.com/shivanshgupta365/Kausen/tree/codex/sonar-standalone-recovered).
+
 The local Codex plugin is `kausen-crew@personal`, sourced from `plugins/kausen-crew/`. The earlier `kausen-codex` name is retained only in historical records and a temporary path compatibility link. See [the plugin rename record](docs/kausen/PLUGIN_RENAME_2026-11-11.md).
 
 ## Kausen Mind: a model built from scratch
