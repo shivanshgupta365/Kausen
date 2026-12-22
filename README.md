@@ -38,7 +38,6 @@ The [research results ledger](docs/kausen/research/RESULTS_LEDGER.md) records ag
 
 ![Concept illustration of interconnected modules and layered engineering knowledge](assets/brand/kausen-concept.png)
 
-*Concept artwork for modular engineering intelligence; not a system diagram.*
 
 This repository now includes the first local product slice for **Kausen Verdict** and **Kausen Atlas**. The older role briefs below remain guidance documents; they are not themselves the product implementations.
 
