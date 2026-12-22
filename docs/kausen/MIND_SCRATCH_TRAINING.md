@@ -1,5 +1,7 @@
 # Kausen Mind scratch training
 
+**Operational rule for every command below:** [minimum 36-hour quarantine](TRAINING_QUARANTINE_POLICY.md), with current consent and all other gates rechecked. Source snapshots age from capture; review and adjudication events must each complete the hold. Manual invocation, resume and tokenizer preparation do not waive it. Historical results below do not authorize a new run.
+
 ## Task-supervised path (research implementation)
 
 The new task path adds an evidence-gated alternative to raw code continuation. Its first task is deliberately narrow: predict whether a Verdict finding is accepted or rejected and give the human-recorded basis. `prepare_mind_task_dataset.py` accepts only an explicitly named, human-reviewed JSONL file; checks current per-repository consent and rights, exclusions, an approved isolated Forge regression proof, a matching human adjudication, source references, secret filtering, and the original 36-hour hold; then writes private repository-disjoint train/validation/test splits. A repository cannot cross splits. The preparation threshold is 40 examples, at least 8 in each split, and at least 3 repositories per split.
@@ -13,15 +15,15 @@ The new MLX SFT runner learns a byte-level BPE tokenizer from the training split
 The input record schema is `kausen.mind.task-example.v1` and includes `repoId`, current `policyVersion`, `baseSha`, `headSha`, `taskType: "finding_review"`, curated `prompt`, line-specific `sourceRefs`, a local `proofId`, and an `adjudicationEventId`. The target is derived from that adjudication's decision and basis; it is not accepted from a user-supplied label field. Before preparation, review every prompt and pass `--confirm-reviewed-input`. The output task text is private training data. Owner and license assertions are recorded evidence, not independent legal verification.
 
 ```bash
-python3 plugins/kausen-codex/training/mind_task_data.py \
+python3 plugins/kausen-crew/training/mind_task_data.py \
   --input /absolute/path/to/reviewed-task-examples.jsonl \
   --confirm-reviewed-input --confirm-no-active-claims
-python3 plugins/kausen-codex/training/train_mind_task_sft.py \
+python3 plugins/kausen-crew/training/train_mind_task_sft.py \
   --dataset-id DATASET_SHA256 --steps 1000 --eval-interval 100
-python3 plugins/kausen-codex/training/train_mind_task_sft.py \
+python3 plugins/kausen-crew/training/train_mind_task_sft.py \
   --dataset-id DATASET_SHA256 --resume-run-id mind-sft-DATASET12-s42-TIMESTAMP \
   --steps 1000 --eval-interval 100
-python3 plugins/kausen-codex/training/evaluate_mind_finding_benchmark.py \
+python3 plugins/kausen-crew/training/evaluate_mind_finding_benchmark.py \
   --run-id mind-sft-RUN_ID
 ```
 
@@ -49,7 +51,7 @@ This is a repository-held-out **code continuation** benchmark, not executable co
 Run the bounded improvement cycle locally against the current curated dataset:
 
 ```bash
-./.kausen-local/runtime/venv/bin/python plugins/kausen-codex/training/train_mind_completion_loop.py --dataset-id DATASET_SHA256 --rounds 2 --steps-per-round 500 --vocab-size 1024 --batch-size 2 --seed 42
+./.kausen-local/runtime/venv/bin/python plugins/kausen-crew/training/train_mind_completion_loop.py --dataset-id DATASET_SHA256 --rounds 2 --steps-per-round 500 --vocab-size 1024 --batch-size 2 --seed 42
 ```
 
 The loop allows at most three rounds, selects checkpoints on validation NLL, and stops if a round fails to improve by 0.002 nats per byte. Current local policy keeps automatic training and promotion off; this command is explicitly invoked. The tokenizer, run report, and weights are saved under the ignored local `.kausen-local/learning/scratch-runs/` directory.
@@ -57,7 +59,7 @@ The loop allows at most three rounds, selects checkpoints on validation NLL, and
 Generate from this BPE candidate locally (the generated text may be poor):
 
 ```bash
-./.kausen-local/runtime/venv/bin/python plugins/kausen-codex/training/infer_mind_completion.py --run-id RUN_ID --prefix 'def add(a, b):' --max-new-tokens 64
+./.kausen-local/runtime/venv/bin/python plugins/kausen-crew/training/infer_mind_completion.py --run-id RUN_ID --prefix 'def add(a, b):' --max-new-tokens 64
 ```
 
 ## Historical initial byte-level prototype
@@ -84,7 +86,7 @@ Train from random initialization using a current Curator dataset digest:
 
 ```bash
 ./.kausen-local/runtime/venv/bin/python \
-  plugins/kausen-codex/training/train_mind_from_scratch.py \
+  plugins/kausen-crew/training/train_mind_from_scratch.py \
   --dataset-id DATASET_SHA256 --steps 1200 --batch-size 2 --sequence-length 256 --seed 42
 ```
 
@@ -92,7 +94,7 @@ Continue a completed scratch checkpoint only when it belongs to the same dataset
 
 ```bash
 ./.kausen-local/runtime/venv/bin/python \
-  plugins/kausen-codex/training/train_mind_from_scratch.py \
+  plugins/kausen-crew/training/train_mind_from_scratch.py \
   --dataset-id DATASET_SHA256 --resume-run-id RUN_ID --steps 5000 --batch-size 2 --sequence-length 256 --seed 42
 ```
 
@@ -100,7 +102,7 @@ Generate locally from a saved candidate:
 
 ```bash
 ./.kausen-local/runtime/venv/bin/python \
-  plugins/kausen-codex/training/infer_mind_scratch.py \
+  plugins/kausen-crew/training/infer_mind_scratch.py \
   --run-id RUN_ID --prompt 'def add(a, b):' --max-new-tokens 128
 ```
 

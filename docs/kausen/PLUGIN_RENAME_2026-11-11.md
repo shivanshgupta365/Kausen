@@ -1,0 +1,9 @@
+# Kausen Crew plugin rename — 11 November 2026
+
+The local Codex plugin ID is `kausen-crew@personal` at version `0.4.0`, with source in `plugins/kausen-crew/` and skill `kausen-crew`. It replaces `kausen-codex@personal` and the `kausen-work` skill. Kausen Sonar remains a separate plugin. Historical reports retain their original names and commands as evidence of their time.
+
+The personal marketplace, installed Codex plugin, two existing Kausen automation prompts, and saved quarantine LaunchAgent command now point to the Crew source path. The LaunchAgent was not reloaded or started during this rename. The old `plugins/kausen-codex` path is a temporary symlink to `kausen-crew` so a cached LaunchAgent command can still resolve until the job is safely restarted and checked. Old hook trust hashes were removed rather than applied to the renamed plugin; a new Codex chat may require hook trust before those hooks run. Installation and matching source files do not by themselves prove hook delivery in a new chat.
+
+This rename did not enable capture, prepare a dataset, start training, promote a model, or connect Kausen Mind to Crew or Sonar. The [36-hour quarantine policy](TRAINING_QUARANTINE_POLICY.md) and current saved authorization remain authoritative. The code-completion research checkpoint is not evidence of code-decision or voice capability.
+
+Verification on the local Mac: `npm test` passed 24 tests; `python3 -m unittest discover -s plugins/kausen-crew/tests -v` passed; Python plugin hooks and training files compiled; both LaunchAgent plist files passed `plutil -lint`; `git diff --check` passed. `codex plugin list --json` showed `kausen-crew@personal` version `0.4.0` installed and enabled, without the old plugin. The installed quarantine policy and Crew skill matched their source files byte-for-byte. No live new-chat hook observation was made.

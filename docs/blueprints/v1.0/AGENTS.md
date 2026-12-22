@@ -2,6 +2,8 @@
 
 **System:** Local-first Engineering Intelligence Software. This file is operational guidance, not permission to take external action.
 
+**Workspace training rule:** all learning data requires a minimum **36-hour quarantine**. Follow `../../kausen/TRAINING_QUARANTINE_POLICY.md` and the root `AGENTS.md`. Every snapshot ages from capture; review and adjudication events each age independently. Expiry never bypasses consent, rights, claims, sanitization, lineage or a pause. This applies to every model/training path, including manually invoked runs; blueprint examples do not waive it.
+
 ## Absolutely first
 
 1. Read `README_START_HERE.md`, `CODEX_MASTER_PROMPT.md`, the core docs and the eight `crew/*.md` specifications.

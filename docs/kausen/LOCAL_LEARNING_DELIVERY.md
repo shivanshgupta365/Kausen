@@ -1,5 +1,7 @@
 # Local learning delivery — 17 October 2026
 
+Historical record: the canonical plugin was renamed to `plugins/kausen-crew/` on 11 November 2026. Paths and version IDs below describe the original delivery. See [the rename record](PLUGIN_RENAME_2026-11-11.md) for current paths.
+
 ## Objective and scope
 
 Implement the user's explicitly authorized local collection/training workflow and keep its implementation and private state inside the existing Kausen project. Inspected the root instructions/build spec, TypeScript learning ledger and tests, personal plugin, capture hooks, current policies/snapshots, runtime, model metadata and scheduler registration. Working branch: `main`; HEAD: `fd2237177ef626aa793bf8cb856aaf38ae066734`. These are local working-tree changes; they have not been committed, pushed or remotely deployed. Historical CuraFamily reports are unchanged.

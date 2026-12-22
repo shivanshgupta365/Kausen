@@ -76,6 +76,8 @@ test("the eight-role Crew produces bounded local outputs from an owned Git fixtu
     assert.equal(auditFeed().stored, 0);
     writeFileSync(telemetry, JSON.stringify({ timestamp: "2026-10-18T00:00:00Z", releaseSha: head, service: "api", errorCode: "IMPORT_FAILURE" }) + "\n");
     const crew = runCrew(root, base, head, "Restore direct export", "src/lib.ts", telemetry);
+    assert.equal(crew.model.task, "crew_decision");
+    assert.equal(crew.model.inferenceUsed, false);
     assert.deepEqual(Object.keys(crew.roles).sort(), ["atlas", "curator", "forge", "navigator", "patch", "sentinel", "trace", "verdict"]);
     assert.deepEqual(Object.keys(crew.learningEvents).sort(), Object.keys(crew.roles).sort());
     const learning = readFileSync(path.join(data, "learning", "events.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
@@ -97,6 +99,8 @@ test("the eight-role Crew produces bounded local outputs from an owned Git fixtu
     const summary = JSON.parse(automatic.stdout);
     assert.equal(summary.schema, "kausen.crew.summary.v1");
     assert.equal(summary.analysisOnly, true);
+    assert.equal(summary.model.inferenceUsed, false);
+    assert.equal(summary.model.task, "crew_decision");
     assert.equal(summary.counts.forgeExecutedProofs, 0);
     assert.equal(summary.counts.verdictCandidates, 1);
     assert.equal(summary.counts.sentinelFindings, 3);
