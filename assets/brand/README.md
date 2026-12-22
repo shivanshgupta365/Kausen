@@ -30,4 +30,3 @@ Primary request: an elegant visual metaphor for local-first engineering intellig
 Style: exceptionally refined 3D editorial art direction, physically believable materials, soft studio light, restrained optical edge highlights, dark graphite ground, generous surrounding negative space. Large clear shapes, minimal visual clutter, beautifully balanced composition. Match a premium software-research brand.
 Constraints: entirely text-free, no labels, no numbers, no invented UI, no dashboards, no charts, no logos, no watermark. This is conceptual artwork, not a literal architecture diagram or evidence of capability. Full-bleed final artwork, no frame.
 ```
-
