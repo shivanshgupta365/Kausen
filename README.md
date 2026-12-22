@@ -1,5 +1,7 @@
 # Kausen
 
+![Kausen — Local-first engineering intelligence](assets/brand/kausen-banner.png)
+
 **Company:** Kausen  
 **Team:** Kausen Crew
 
@@ -33,6 +35,10 @@ Training code and the reproducible run summary are versioned here. The source co
 The [research results ledger](docs/kausen/research/RESULTS_LEDGER.md) records aggregate metrics from two additional completed local runs, with separate dataset cohorts and explicit limitations. See the [publication validation record](docs/kausen/research/PUBLICATION_VALIDATION_2026-12-23.md) for the checks performed on this source snapshot.
 
 ## Executable products
+
+![Concept illustration of interconnected modules and layered engineering knowledge](assets/brand/kausen-concept.png)
+
+*Concept artwork for modular engineering intelligence; not a system diagram.*
 
 This repository now includes the first local product slice for **Kausen Verdict** and **Kausen Atlas**. The older role briefs below remain guidance documents; they are not themselves the product implementations.
 
