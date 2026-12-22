@@ -9,6 +9,7 @@ import { auditFeed } from "../curator/audit.js";
 import { recordAnalysisEvent } from "../core/learning.js";
 import { runApprovedProof } from "../forge/run.js";
 import type { ReviewResult } from "../verdict/review.js";
+import { inspectModelReadiness, type ModelReadiness } from "../core/model-readiness.js";
 
 export interface CrewResult {
   schema: "kausen.crew.report.v1";
@@ -17,6 +18,7 @@ export interface CrewResult {
   baseSha: string;
   headSha: string;
   status: "needs_approval" | "analyzed";
+  model: ModelReadiness;
   learningEvents: Partial<Record<"verdict" | "atlas" | "forge" | "navigator" | "patch" | "sentinel" | "trace" | "curator", string>>;
   roles: {
     verdict: { status: "analyzed"; findings: ReturnType<typeof reviewWithEvidence>["findings"];
@@ -39,6 +41,7 @@ export interface CrewSummary {
   headSha: string;
   status: CrewResult["status"];
   analysisOnly: boolean;
+  model: ModelReadiness;
   counts: {
     verdictCandidates: number;
     lifecycleCandidates: number;
@@ -59,7 +62,7 @@ export interface CrewSummary {
 export function summarizeCrew(result: CrewResult, analysisOnly: boolean): CrewSummary {
   return {
     schema: "kausen.crew.summary.v1", runId: result.runId, repoId: result.repoId,
-    baseSha: result.baseSha, headSha: result.headSha, status: result.status, analysisOnly,
+    baseSha: result.baseSha, headSha: result.headSha, status: result.status, analysisOnly, model: result.model,
     counts: {
       verdictCandidates: result.roles.verdict.findings.length,
       lifecycleCandidates: result.roles.verdict.lifecycleCandidates.length,
@@ -115,6 +118,7 @@ export function runCrew(repoPath: string, baseRef: string, headRef: string, goal
   if (trace) learningEvents.trace = record("trace_analysis", { recordCount: trace.records, conclusion: trace.conclusion });
   return {
     schema: "kausen.crew.report.v1", runId, repoId: evidence.repoId, baseSha: evidence.baseSha, headSha: evidence.headSha, learningEvents,
+    model: inspectModelReadiness("crew_decision"),
     status: proofs.some((proof) => proof.status === "needs_approval") ? "needs_approval" : "analyzed",
     roles: {
       verdict: { status: "analyzed", findings: evidence.findings,

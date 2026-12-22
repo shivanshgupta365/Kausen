@@ -14,6 +14,7 @@ import { runCrew, summarizeCrew } from "./crew/run.js";
 import { evaluateCrewFixture } from "./eval/crew.js";
 import { addContextRoot, indexContextRoots, listContextRoots, removeContextRoot, searchContext } from "./core/context.js";
 import { adjudicateLearningEvent, deleteLearningData, getMacCollectionPolicy, listLearningEvents, listLearningPolicies, recordAnalysisEvent, setMacCollectionPolicy, setTrainingPolicy } from "./core/learning.js";
+import { inspectModelReadiness } from "./core/model-readiness.js";
 
 const USAGE = `Kausen local CLI
 
@@ -32,6 +33,7 @@ Usage:
   kausen curator audit [--format text|json]
   kausen crew run --base REF [--head REF] --goal TEXT [--path MODULE] [--input JSONL] [--repo PATH] [--analysis-only on] [--format text|json|summary]
   kausen eval crew [--format text|json]
+  kausen mind status --task crew_decision|speech_analysis [--format text|json]
   kausen context add --repo PATH
   kausen context list [--format text|json]
   kausen context index [--format text|json]
@@ -47,7 +49,7 @@ Analysis runs are recorded locally as structured metadata. Training is denied by
 
 function parseOptions(args: string[]): Map<string, string> {
   const options = new Map<string, string>();
-  const allowed = new Set(["--repo", "--commit", "--base", "--head", "--format", "--query", "--training", "--license", "--rights", "--event", "--decision", "--basis", "--evidence", "--discover-repositories", "--collect-source", "--training-consent", "--goal", "--path", "--depth", "--input", "--analysis-only"]);
+  const allowed = new Set(["--repo", "--commit", "--base", "--head", "--format", "--query", "--training", "--license", "--rights", "--event", "--decision", "--basis", "--evidence", "--discover-repositories", "--collect-source", "--training-consent", "--goal", "--path", "--depth", "--input", "--analysis-only", "--task"]);
   for (let i = 0; i < args.length; i += 2) {
     const key = args[i];
     const value = args[i + 1];
@@ -68,6 +70,15 @@ function main(args: string[]): void {
   const options = parseOptions(rest);
   const format = options.get("--format") ?? "text";
   if (format !== "text" && format !== "json" && !(product === "crew" && command === "run" && format === "summary")) throw new Error(`Unsupported format: ${format}`);
+  if (product === "mind" && command === "status") {
+    const task = options.get("--task");
+    if ((task !== "crew_decision" && task !== "speech_analysis") || [...options.keys()].some((key) => key !== "--task" && key !== "--format"))
+      throw new Error("Usage: kausen mind status --task crew_decision|speech_analysis [--format text|json]");
+    const result = { schema: "kausen.mind.capability.v1", ...inspectModelReadiness(task) };
+    if (format === "json") process.stdout.write(`${JSON.stringify(result)}\n`);
+    else process.stdout.write(`Kausen Mind ${task}: ${result.status}; ${result.reason}; inference used: no\n`);
+    return;
+  }
   if (product === "eval" && command === "crew") {
     if ([...options.keys()].some((key) => key !== "--format")) throw new Error("Crew evaluation accepts only --format");
     const result = evaluateCrewFixture();

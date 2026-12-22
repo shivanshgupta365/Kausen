@@ -3,11 +3,15 @@
 **Company:** Kausen  
 **Team:** Kausen Crew
 
+**Training rule for every chat and pipeline: minimum 36-hour quarantine.** Read [the workspace quarantine policy](docs/kausen/TRAINING_QUARANTINE_POLICY.md) before learning work. Expiry alone does not authorize training; current consent, rights, privacy, claims, lineage and pauses still apply.
+
 Kausen builds local-first engineering intelligence. Kausen Crew is its optional coordinated workflow; Verdict and Atlas remain independently usable products.
+
+The local Codex plugin is `kausen-crew@personal`, sourced from `plugins/kausen-crew/`. The earlier `kausen-codex` name is retained only in historical records and a temporary path compatibility link. See [the plugin rename record](docs/kausen/PLUGIN_RENAME_2026-11-11.md).
 
 ## Kausen Mind: a model built from scratch
 
-**Kausen Mind** is the name of Kausen's planned family of specialist models. This repository documents and implements its first small, local research experiment: a **10.94-million-parameter decoder-only Transformer initialized from random weights** and trained on this Mac with Apple's MLX framework. It uses a byte-level tokenizer implemented for this model. The run used no Qwen or other pretrained weights, no downloaded model, no pretrained tokenizer, and no hosted inference or training service.
+**Kausen Mind** is the programmable mind model under development. A separate local runtime will host it for Crew and Sonar tasks. This repository documents and implements its first small, local research experiment: a **10.94-million-parameter decoder-only Transformer initialized from random weights** and trained on this Mac with Apple's MLX framework. It uses a byte-level tokenizer implemented for this model. The run used no Qwen or other pretrained weights, no downloaded model, no pretrained tokenizer, and no hosted inference or training service.
 
 The goal is to learn how to build and evaluate a narrowly scoped Kausen model with transparent data lineage, local control, and measurable gates. A small model is useful as a systems and data-pipeline experiment: it lets Kausen test random initialization, tokenization, training, checkpointing, and held-out evaluation on available Mac hardware before considering larger research budgets. It is **not** evidence that a small model can match established coding assistants.
 
@@ -18,6 +22,8 @@ The latest follow-up experiment uses **11.53 million parameters**, a BPE vocabul
 The intended eventual use is a locally evaluated specialist assistant for bounded engineering tasks, alongside Kausen's deterministic tools and source-backed evidence. Kausen Mind should not replace Verdict or Atlas, make authorization decisions, or be treated as reliable based on training loss alone. Before any release, it needs more complete training, executable repository-separated coding benchmarks, comparisons with deterministic baselines, and stronger memorization and safety checks.
 
 Training code and the reproducible run summary are versioned here. The source corpus, lineage records, logs, and model checkpoints remain in the local-only `.kausen-local/` directory and are excluded from Git; this repository does not contain or upload those private artifacts. Training is explicitly invoked and is not automatically started by collection. See [Kausen Mind scratch training](docs/kausen/MIND_SCRATCH_TRAINING.md) for commands, measurements, data controls, and quality gates.
+
+The [research results ledger](docs/kausen/research/RESULTS_LEDGER.md) records aggregate metrics from two additional completed local runs, with separate dataset cohorts and explicit limitations. See the [publication validation record](docs/kausen/research/PUBLICATION_VALIDATION_2026-12-23.md) for the checks performed on this source snapshot.
 
 ## Executable products
 
@@ -64,11 +70,11 @@ Run the local Crew contract scorecard with `npm run kausen -- eval crew --format
 
 The local collection path is **capture → 36-hour hold → current consent and claim checks → privacy scan → deduplicated dataset**. The earlier Qwen QLoRA result is historical and is not Kausen Mind; automatic adapter training is disabled. The separate MLX loop initializes Kausen Mind from random weights, learns its tokenizer from the train split, evaluates code continuation on repository-held-out splits, and saves research candidates locally. See [Kausen Mind scratch training](docs/kausen/MIND_SCRATCH_TRAINING.md).
 
-All implementation is under `plugins/kausen-codex/`; private runtime, model, data, logs and weights are under `.kausen-local/`, excluded from Git. `~/.kausen` points there for compatibility. Both scratch checkpoints have no pretrained base model; the latest learns its BPE tokenizer locally. The byte-model loss and code-continuation metrics do not establish coding ability; sampled generations still fail exact continuation and remain unsuitable for release.
+All implementation is under `plugins/kausen-crew/`; private runtime, model, data, logs and weights are under `.kausen-local/`, excluded from Git. `~/.kausen` points there for compatibility. Both scratch checkpoints have no pretrained base model; the latest learns its BPE tokenizer locally. The byte-model loss and code-continuation metrics do not establish coding ability; sampled generations still fail exact continuation and remain unsuitable for release.
 
 Evidence-backed accepted/rejected outcomes also update an advisory sample-mean bandit. This is workflow feedback learning, not LLM reinforcement learning. It has no useful learned preference until explicit outcomes exist. Codex's own weights are unchanged. Autonomous software patching and engineering benchmark promotion remain future work.
 
-See [local learning delivery and actual verification](docs/kausen/LOCAL_LEARNING_DELIVERY.md), [plugin operation](plugins/kausen-codex/README.md), and [the broader target design](docs/kausen/AUTONOMOUS_FLYWHEEL.md). Filtering is heuristic; supported text/code, size bounds and excluded data are documented there.
+See [local learning delivery and actual verification](docs/kausen/LOCAL_LEARNING_DELIVERY.md), [plugin operation](plugins/kausen-crew/README.md), and [the broader target design](docs/kausen/AUTONOMOUS_FLYWHEEL.md). Filtering is heuristic; supported text/code, size bounds and excluded data are documented there.
 
 The parser covers tracked TypeScript and JavaScript files, direct static imports, exported declarations, and module edges for re-exports, dynamic imports, and CommonJS requires. Committed or working-tree `tsconfig.json`/`jsconfig.json` path aliases resolve when one local target is unambiguous; external packages, inherited/ambiguous aliases, and unresolved paths remain unknown. Re-export chains and non-static relationships are not followed by Verdict. Verdict additionally emits syntactic lifecycle review candidates for caught awaited failures returning success, unawaited durable writes before success, delivery state marked before send/dial/token preparation, awaited writes before dispatch, live claims after token minting, raw failure-status bypasses, status-only live filters, separate admission checks and writes, direct schedule mutation without visible admission, and default call-time reactivation. See [Control Centre regression lessons](docs/kausen/CONTROL_CENTRE_REGRESSIONS.md) for owned positive/negative fixtures and explicit detection gaps. These are review prompts, not runtime findings; cross-file cancellation, provider outcomes, deadlines, and language semantics beyond local syntax need integration evidence. Working-tree diffs for Verdict, runtime verification, and other languages are not implemented yet. See [the baseline audit](docs/kausen/BASELINE_AUDIT.md) and [the target architecture](docs/kausen/ARCHITECTURE_TARGET.md) for current capabilities and limits.
 
