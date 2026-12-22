@@ -9,7 +9,7 @@ import unittest
 import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from sonar import SonarError, inspect, index, status, analyze, audio
+from sonar import SonarError, inspect, index, status, analyze, audio, speech_model_readiness
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,6 +75,32 @@ class SonarTests(unittest.TestCase):
         self.assertEqual(result["duration_seconds"], 1)
         self.assertEqual(result["sample_rate"], 8000)
         self.assertAlmostEqual(result["clipped_sample_fraction"], 0.5)
+        self.assertFalse(result["model"]["inference_used"])
+
+    def test_code_completion_report_cannot_be_used_for_speech(self):
+        report = Path(self.tmp.name) / "run.json"
+        report.write_text(json.dumps({"status": "completed-research-candidate", "objective": "masked causal code completion"}))
+        self.assertEqual(speech_model_readiness(str(report))["status"], "incompatible")
+        report.write_text(json.dumps({"status": "completed-research-candidate", "objective": "speech classification"}))
+        self.assertEqual(speech_model_readiness(str(report))["status"], "unverified")
+        report.write_text(json.dumps({"status": "completed-research-candidate", "objective": "finding review"}))
+        self.assertEqual(speech_model_readiness(str(report))["status"], "incompatible")
+
+    def test_local_mind_status_contract_is_optional_and_bounded(self):
+        script = Path(self.tmp.name) / "mind.py"
+        script.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({'schema':'kausen.mind.capability.v1','task':'speech_analysis','status':'not_configured','inferenceUsed':False,'reason':'No model'}))\n")
+        script.chmod(0o700)
+        old = os.environ.get("KAUSEN_MIND_CLI")
+        try:
+            os.environ["KAUSEN_MIND_CLI"] = str(script)
+            result = speech_model_readiness()
+            self.assertEqual(result["runtime"], "kausen_mind_local")
+            self.assertEqual(result["status"], "not_configured")
+            script.write_text("#!/usr/bin/env python3\nimport json\nprint(json.dumps({'schema':'kausen.mind.capability.v1','task':'speech_analysis','status':'ready','inferenceUsed':True}))\n")
+            self.assertEqual(speech_model_readiness()["status"], "runtime_unavailable")
+        finally:
+            if old is None: os.environ.pop("KAUSEN_MIND_CLI", None)
+            else: os.environ["KAUSEN_MIND_CLI"] = old
 
     def test_mcp_stdio_handshake_and_tool_call(self):
         requests = [
@@ -88,6 +114,21 @@ class SonarTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in replies], [1, 2, 3])
         self.assertIn("sonar_inspect_repo", [t["name"] for t in replies[1]["result"]["tools"]])
         self.assertEqual(replies[2]["result"]["structuredContent"]["repository"]["root"], str(self.a.resolve()))
+
+    def test_mcp_audio_reports_model_boundary(self):
+        path = Path(self.tmp.name) / "test.wav"
+        report = Path(self.tmp.name) / "run.json"
+        with wave.open(str(path), "wb") as out:
+            out.setnchannels(1); out.setsampwidth(2); out.setframerate(8000)
+            out.writeframes(struct.pack("<800h", *([0] * 800)))
+        report.write_text(json.dumps({"status": "completed-research-candidate", "objective": "masked causal code completion"}))
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "sonar_analyze_audio", "arguments": {"file": str(path), "authorized": True}}}
+        p = subprocess.run([sys.executable, str(ROOT / "src/mcp.py")], input=json.dumps(request) + "\n", text=True, capture_output=True, check=True, timeout=10,
+                           env={**os.environ, "KAUSEN_MIND_RUN_REPORT": str(report)})
+        result = json.loads(p.stdout)["result"]["structuredContent"]
+        self.assertEqual(result["engine"], "deterministic_pcm")
+        self.assertEqual(result["model"]["status"], "incompatible")
+        self.assertFalse(result["model"]["inference_used"])
 
 
 if __name__ == "__main__": unittest.main()

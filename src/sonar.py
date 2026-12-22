@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import wave
 from datetime import datetime, timezone
@@ -35,7 +36,10 @@ class SonarError(Exception):
 def _git(root: Path, *args: str) -> str | None:
     try:
         p = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=5, check=True)
-        return p.stdout.strip()
+        # Git paths can legitimately end in spaces (including the Kausen root).
+        # Preserve NUL-delimited filenames exactly; remove only Git's line ending
+        # from ordinary single-value commands.
+        return p.stdout if "-z" in args else p.stdout.rstrip("\r\n")
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -175,6 +179,51 @@ def analyze(path: str, events: list[dict], call_id: str) -> dict:
     return {"repository": repo, "call_id": call_id, "engine": "deterministic_trace", "evidence_kind": "supplied_metadata", "timeline": timeline, "last_confirmed_healthy": healthy, "first_observed_failure": failed[0] if failed else None, "candidate": candidate, "status": state, "unobserved_stages": missing, "request_proof": [f"Provide an event or authorized trace for {s}" for s in missing[:3]], "limitation": "A failing stage is not a confirmed root cause; timestamps may be skewed or events missing"}
 
 
+def speech_model_readiness(report_path: str | None = None) -> dict:
+    """Classify a local research report without loading weights or audio."""
+    mind_cli = os.environ.get("KAUSEN_MIND_CLI") if report_path is None else None
+    if mind_cli:
+        try:
+            executable = Path(mind_cli).expanduser().resolve(strict=True)
+            if not executable.is_file():
+                raise OSError("Mind CLI is not a file")
+            command = ([shutil.which("node") or "node", str(executable)] if executable.suffix == ".js" else [str(executable)])
+            response = subprocess.run([*command, "mind", "status", "--task", "speech_analysis", "--format", "json"],
+                                      capture_output=True, text=True, timeout=5, check=True)
+            if len(response.stdout) > 16_384:
+                raise ValueError("Mind response is too large")
+            payload = json.loads(response.stdout)
+            if (not isinstance(payload, dict) or payload.get("schema") != "kausen.mind.capability.v1"
+                    or payload.get("task") != "speech_analysis" or payload.get("inferenceUsed") is not False
+                    or payload.get("status") not in {"not_configured", "invalid_report", "incompatible", "unverified"}
+                    or not isinstance(payload.get("reason"), str) or len(payload["reason"]) > 200):
+                raise ValueError("Mind response contract mismatch")
+            return {"status": payload["status"], "task": "speech_analysis", "inference_used": False,
+                    "reason": payload["reason"], "runtime": "kausen_mind_local"}
+        except (OSError, subprocess.SubprocessError, ValueError, UnicodeError):
+            return {"status": "runtime_unavailable", "task": "speech_analysis", "inference_used": False,
+                    "reason": "Local Kausen Mind status query failed"}
+    selected = report_path if report_path is not None else os.environ.get("KAUSEN_MIND_RUN_REPORT")
+    def result(status: str, reason: str) -> dict:
+        return {"status": status, "task": "speech_analysis", "inference_used": False, "reason": reason}
+    if not selected:
+        return result("not_configured", "No Kausen Mind run report was selected")
+    try:
+        file = Path(selected).expanduser()
+        if file.stat().st_size > 1_000_000:
+            return result("invalid_report", "Run report exceeds the size limit")
+        report = json.loads(file.read_text(encoding="utf-8"))
+        if not isinstance(report, dict) or not isinstance(report.get("objective"), str) or not isinstance(report.get("status"), str):
+            return result("invalid_report", "Run report lacks an objective or status")
+        if re.search(r"code completion|code continuation|next.byte|source.language", report["objective"], re.I):
+            return result("incompatible", "Code completion is not a speech analysis task")
+        if re.search(r"finding|review|code|engineering", report["objective"], re.I):
+            return result("incompatible", "An engineering review objective is not a speech analysis task")
+        return result("unverified", "No speech-specific held-out validation, approved promotion, or runtime adapter is recorded")
+    except (OSError, UnicodeError, ValueError):
+        return result("invalid_report", "Run report could not be read or parsed")
+
+
 def audio(path: str, authorized: bool) -> dict:
     if authorized is not True:
         raise SonarError("AUTHORIZATION_REQUIRED", "Explicit recording authorization is required")
@@ -198,4 +247,4 @@ def audio(path: str, authorized: bool) -> dict:
     peak = max((abs(s - center) for s in samples), default=0)
     clip = sum(abs(s - center) >= (32767 if width == 2 else 127) for s in samples)
     silence = sum(abs(s - center) <= (320 if width == 2 else 1) for s in samples)
-    return {"evidence_kind": "actual_audio_signal", "format": "PCM_WAV", "duration_seconds": round(frames / rate, 3), "sample_rate": rate, "channels": channels, "bit_depth": width * 8, "peak_fraction": round(peak / (32768 if width == 2 else 128), 4), "clipped_sample_fraction": round(clip / len(samples), 4) if samples else 0, "near_silent_sample_fraction": round(silence / len(samples), 4) if samples else 0, "engine": "deterministic_pcm", "limitation": "Sample statistics do not establish speech content, perceptual quality, or call causality"}
+    return {"evidence_kind": "actual_audio_signal", "format": "PCM_WAV", "duration_seconds": round(frames / rate, 3), "sample_rate": rate, "channels": channels, "bit_depth": width * 8, "peak_fraction": round(peak / (32768 if width == 2 else 128), 4), "clipped_sample_fraction": round(clip / len(samples), 4) if samples else 0, "near_silent_sample_fraction": round(silence / len(samples), 4) if samples else 0, "engine": "deterministic_pcm", "model": speech_model_readiness(), "limitation": "Sample statistics do not establish speech content, perceptual quality, or call causality"}

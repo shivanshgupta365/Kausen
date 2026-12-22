@@ -1,6 +1,6 @@
 # Kausen Sonar 0.1.1
 
-Local, deterministic first slice of voice repository and call diagnostics. It is an independent personal plugin. It does not call providers, models, Kausen Mind, or Kausen Crew. It never modifies the repository being inspected. The current implementation is a bounded evidence tool, not a complete voice forensics product.
+Local, deterministic first slice of voice repository and call diagnostics. It is an independent personal plugin. It does not invoke providers, Kausen Mind model inference, or Kausen Crew; it can query the separate local Mind runtime for capability status when configured. It never modifies the repository being inspected. The current implementation is a bounded evidence tool, not a complete voice forensics product.
 
 ## Install
 
@@ -12,7 +12,7 @@ Run `python3 src/cli.py inspect /path/to/repo` to inspect the voice stack. `inde
 
 MCP operations currently implemented: `sonar_inspect_repo`, `sonar_detect_voice_stack`, `sonar_index_evidence`, `sonar_repo_status`, `sonar_analyze_call`, `sonar_diagnose_failure`, and `sonar_analyze_audio`. The remaining requested operations are not exposed until implemented.
 
-Source scanning is limited to 2,000 files, 2 MB total and 128 KB per file. It excludes common secret, log, recording and generated paths. Persisted index has hashes and file/line references, no source text. Trace analysis requires a stable call ID and never correlates by time alone. Audio analysis supports mono/stereo 8/16-bit PCM WAV up to 32 MB; it provides sample statistics only.
+Source scanning is limited to 2,000 files, 2 MB total and 128 KB per file. It excludes common secret, log, recording and generated paths. Persisted index has hashes and file/line references, no source text. Trace analysis requires a stable call ID and never correlates by time alone. Audio analysis supports mono/stereo 8/16-bit PCM WAV up to 32 MB; it provides sample statistics only. Set `KAUSEN_MIND_CLI` to an explicitly installed local Kausen executable to query `mind status` on demand, or set `KAUSEN_MIND_RUN_REPORT` to inspect a selected local `run.json` directly. These checks send no audio or repository data to Mind and load no model weights.
 
 ## Verify
 
